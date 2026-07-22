@@ -5,14 +5,9 @@ import { Select } from '@/components/Select'
 import { Slider } from '@/components/Slider'
 import { useI18n, useT } from '@/i18n/I18nProvider'
 import { api } from '@/lib/api'
-import {
-  cssFontToFamily,
-  DEFAULT_EDITOR_FONT,
-  DEFAULT_UI_FONT,
-  familyToCss
-} from '@/lib/fonts'
+import { cssFontToFamily, familyToCss } from '@/lib/fonts'
 import { useSettings } from '@/lib/SettingsProvider'
-import type { AppSettings, ColorMode, Locale } from '@/lib/types'
+import { DEFAULT_SETTINGS, type AppSettings, type ColorMode, type Locale } from '@/lib/types'
 
 function buildFontOptions(
   families: string[],
@@ -30,6 +25,26 @@ function buildFontOptions(
     label: name,
     value: familyToCss(name, fallback)
   }))
+}
+
+function ResetDefaultButton({ show, onClick }: { show: boolean; onClick: () => void }) {
+  const t = useT()
+  if (!show) return null
+  return (
+    <button
+      type="button"
+      className="setting-icon-btn"
+      aria-label={t('common.resetDefault')}
+      title={t('common.resetDefault')}
+      onClick={onClick}
+    >
+      <LuRotateCcw aria-hidden />
+    </button>
+  )
+}
+
+function isSameFont(a: string, b: string) {
+  return cssFontToFamily(a) === cssFontToFamily(b)
 }
 
 const COLOR_MODE_OPTIONS: { value: ColorMode; labelKey: string }[] = [
@@ -80,27 +95,45 @@ export function AppSettingsPage() {
       <div>
         <div className="setting-row">
           <label htmlFor="colorMode">{t('appSettings.appearance')}</label>
-          <Select
-            id="colorMode"
-            value={settings.colorMode}
-            options={colorModeOptions}
-            onChange={(colorMode) => update({ colorMode: colorMode as ColorMode })}
-          />
+          <div className="setting-control">
+            <ResetDefaultButton
+              show={settings.colorMode !== DEFAULT_SETTINGS.colorMode}
+              onClick={() => update({ colorMode: DEFAULT_SETTINGS.colorMode })}
+            />
+            <Select
+              id="colorMode"
+              value={settings.colorMode}
+              options={colorModeOptions}
+              onChange={(colorMode) => update({ colorMode: colorMode as ColorMode })}
+            />
+          </div>
         </div>
 
         <div className="setting-row">
           <label htmlFor="locale">{t('appSettings.language')}</label>
-          <Select
-            id="locale"
-            value={settings.locale}
-            options={LOCALE_OPTIONS}
-            onChange={(locale) => setLocale(locale as Locale)}
-          />
+          <div className="setting-control">
+            <ResetDefaultButton
+              show={settings.locale !== DEFAULT_SETTINGS.locale}
+              onClick={() => setLocale(DEFAULT_SETTINGS.locale)}
+            />
+            <Select
+              id="locale"
+              value={settings.locale}
+              options={LOCALE_OPTIONS}
+              onChange={(locale) => setLocale(locale as Locale)}
+            />
+          </div>
         </div>
 
         <div className="setting-row">
           <label htmlFor="themeColor">{t('appSettings.themeColor')}</label>
-          <div className="flex items-center gap-3">
+          <div className="setting-control">
+            <ResetDefaultButton
+              show={
+                settings.themeColor.toLowerCase() !== DEFAULT_SETTINGS.themeColor.toLowerCase()
+              }
+              onClick={() => update({ themeColor: DEFAULT_SETTINGS.themeColor })}
+            />
             <input
               id="themeColor"
               type="color"
@@ -113,16 +146,11 @@ export function AppSettingsPage() {
 
         <div className="setting-row">
           <label htmlFor="uiFont">{t('appSettings.uiFont')}</label>
-          <div className="setting-font-control">
-            <button
-              type="button"
-              className="setting-icon-btn"
-              aria-label={t('common.resetDefault')}
-              title={t('common.resetDefault')}
-              onClick={() => update({ uiFont: DEFAULT_UI_FONT })}
-            >
-              <LuRotateCcw aria-hidden />
-            </button>
+          <div className="setting-control">
+            <ResetDefaultButton
+              show={!isSameFont(settings.uiFont, DEFAULT_SETTINGS.uiFont)}
+              onClick={() => update({ uiFont: DEFAULT_SETTINGS.uiFont })}
+            />
             <Select
               id="uiFont"
               value={
@@ -139,6 +167,10 @@ export function AppSettingsPage() {
         <div className="setting-row">
           <label htmlFor="uiFontSize">{t('appSettings.uiFontSize')}</label>
           <div className="setting-control">
+            <ResetDefaultButton
+              show={settings.uiFontSize !== DEFAULT_SETTINGS.uiFontSize}
+              onClick={() => update({ uiFontSize: DEFAULT_SETTINGS.uiFontSize })}
+            />
             <Slider
               id="uiFontSize"
               min={12}
@@ -153,16 +185,11 @@ export function AppSettingsPage() {
 
         <div className="setting-row">
           <label htmlFor="editorFont">{t('appSettings.editorFont')}</label>
-          <div className="setting-font-control">
-            <button
-              type="button"
-              className="setting-icon-btn"
-              aria-label={t('common.resetDefault')}
-              title={t('common.resetDefault')}
-              onClick={() => update({ editorFont: DEFAULT_EDITOR_FONT })}
-            >
-              <LuRotateCcw aria-hidden />
-            </button>
+          <div className="setting-control">
+            <ResetDefaultButton
+              show={!isSameFont(settings.editorFont, DEFAULT_SETTINGS.editorFont)}
+              onClick={() => update({ editorFont: DEFAULT_SETTINGS.editorFont })}
+            />
             <Select
               id="editorFont"
               value={
@@ -179,6 +206,10 @@ export function AppSettingsPage() {
         <div className="setting-row">
           <label htmlFor="editorFontSize">{t('appSettings.editorFontSize')}</label>
           <div className="setting-control">
+            <ResetDefaultButton
+              show={settings.editorFontSize !== DEFAULT_SETTINGS.editorFontSize}
+              onClick={() => update({ editorFontSize: DEFAULT_SETTINGS.editorFontSize })}
+            />
             <Slider
               id="editorFontSize"
               min={14}
@@ -194,6 +225,10 @@ export function AppSettingsPage() {
         <div className="setting-row">
           <label htmlFor="lineHeight">{t('appSettings.lineHeight')}</label>
           <div className="setting-control">
+            <ResetDefaultButton
+              show={settings.lineHeight !== DEFAULT_SETTINGS.lineHeight}
+              onClick={() => update({ lineHeight: DEFAULT_SETTINGS.lineHeight })}
+            />
             <Slider
               id="lineHeight"
               min={1.0}
@@ -209,6 +244,10 @@ export function AppSettingsPage() {
         <div className="setting-row">
           <label htmlFor="paragraphSpacing">{t('appSettings.paragraphSpacing')}</label>
           <div className="setting-control">
+            <ResetDefaultButton
+              show={settings.paragraphSpacing !== DEFAULT_SETTINGS.paragraphSpacing}
+              onClick={() => update({ paragraphSpacing: DEFAULT_SETTINGS.paragraphSpacing })}
+            />
             <Slider
               id="paragraphSpacing"
               min={1.0}

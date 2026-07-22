@@ -1,3 +1,5 @@
+import { DEFAULT_EDITOR_FONT, DEFAULT_UI_FONT } from './fonts'
+
 export interface ChapterMeta {
   id: string
   title: string
@@ -39,6 +41,18 @@ export interface AppSettings {
   editorFontSize: number
   lineHeight: number
   paragraphSpacing: number
+}
+
+export const DEFAULT_SETTINGS: AppSettings = {
+  themeColor: '#5c6b5a',
+  colorMode: 'system',
+  locale: 'zh-CN',
+  uiFont: DEFAULT_UI_FONT,
+  uiFontSize: 16,
+  editorFont: DEFAULT_EDITOR_FONT,
+  editorFontSize: 18,
+  lineHeight: 1.5,
+  paragraphSpacing: 1.5
 }
 
 export interface StatsData {

@@ -463,12 +463,6 @@ input[type='color'] {
   font-variant-numeric: tabular-nums;
 }
 
-.setting-font-control {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
 .setting-icon-btn {
   display: flex;
   flex-shrink: 0;
