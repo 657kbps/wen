@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
+import { ConfirmDialog } from '@/components/ConfirmDialog'
 import { InlineCreate } from '@/components/InlineCreate'
 import { PageShell } from '@/components/PageShell'
 import { api } from '@/lib/api'
@@ -12,6 +13,8 @@ export function ChaptersPage() {
   const [chapters, setChapters] = useState<ChapterMeta[]>([])
   const [loading, setLoading] = useState(true)
   const [creating, setCreating] = useState(false)
+  const [pendingDelete, setPendingDelete] = useState<ChapterMeta | null>(null)
+  const [deleting, setDeleting] = useState(false)
 
   const load = useCallback(async () => {
     if (!bookId) return
@@ -35,6 +38,18 @@ export function ChaptersPage() {
     setCreating(false)
     const chapter = await api.chapters.create(bookId, title || '未命名')
     navigate(`/book/${bookId}/chapter/${chapter.id}`)
+  }
+
+  const handleConfirmDelete = async () => {
+    if (!bookId || !pendingDelete) return
+    setDeleting(true)
+    try {
+      await api.chapters.delete(bookId, pendingDelete.id)
+      setChapters((prev) => prev.filter((c) => c.id !== pendingDelete.id))
+      setPendingDelete(null)
+    } finally {
+      setDeleting(false)
+    }
   }
 
   if (!bookId) return null
@@ -78,24 +93,43 @@ export function ChaptersPage() {
       {loading ? (
         <p className="text-md text-(--text-muted)">加载中…</p>
       ) : chapters.length === 0 && !creating ? (
-        <button type="button" className="text-btn gap-1.5" onClick={() => setCreating(true)}>
-          新建章节
+        <button type="button" className="text-btn gap-1.5" title="新建章节" onClick={() => setCreating(true)}>
+          + 新建章节
         </button>
       ) : (
         <ul>
           {chapters.map((chapter) => (
-            <li key={chapter.id}>
+            <li key={chapter.id} className="list-item list-item--row">
               <button
                 type="button"
-                className="list-item w-full text-left"
+                className="list-item-main"
                 onClick={() => navigate(`/book/${bookId}/chapter/${chapter.id}`)}
               >
-                <span>{chapter.title}</span>
-                <span className="text-sm text-(--text-muted)">{chapter.wordCount}</span>
+                {chapter.title}
               </button>
+              <div className="list-item-meta">
+                <span className="text-sm text-(--text-muted)">{chapter.wordCount}</span>
+                <button
+                  type="button"
+                  className="list-item-delete text-btn text-btn--danger"
+                  onClick={() => setPendingDelete(chapter)}
+                >
+                  删除
+                </button>
+              </div>
             </li>
           ))}
         </ul>
+      )}
+
+      {pendingDelete && (
+        <ConfirmDialog
+          title="删除章节"
+          description={`确定删除「${pendingDelete.title}」？此操作不可恢复。`}
+          busy={deleting}
+          onConfirm={handleConfirmDelete}
+          onCancel={() => !deleting && setPendingDelete(null)}
+        />
       )}
     </PageShell>
   )

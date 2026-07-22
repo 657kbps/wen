@@ -19,7 +19,7 @@ function createWindow(): void {
     show: false,
     frame: false,
     title: 'Just Write It',
-    icon: join(__dirname, '../../build/logo.png'),
+    icon: join(__dirname, '../../build/icons/512x512.png'),
     backgroundColor: '#f7f8f6',
     webPreferences: {
       preload: join(__dirname, '../preload/index.js'),

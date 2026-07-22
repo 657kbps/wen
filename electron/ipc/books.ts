@@ -1,5 +1,5 @@
 import { BrowserWindow, ipcMain, dialog } from 'electron'
-import { mkdir } from 'fs/promises'
+import { mkdir, rm } from 'fs/promises'
 import { getLibraryPath, getBookJsonPath, getChaptersDir } from '../lib/paths'
 import { readJson, writeJson, pathExists } from '../lib/fs'
 import type { BookData, LibraryBook, LibraryData } from '../lib/types'
@@ -183,6 +183,23 @@ export function registerBooksIpc(): void {
     if (!book) return null
 
     return { ...entry, book }
+  })
+
+  ipcMain.handle('books:delete', async (_event, bookId: string) => {
+    const library = await loadLibrary()
+    const index = library.books.findIndex((b) => b.id === bookId)
+    if (index === -1) throw new Error('书籍不存在')
+
+    const [entry] = library.books.splice(index, 1)
+    await saveLibrary(library)
+
+    try {
+      await rm(entry.path, { recursive: true, force: true })
+    } catch {
+      // Book folder may already be missing
+    }
+
+    return { ok: true }
   })
 }
 

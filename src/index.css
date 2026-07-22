@@ -289,6 +289,7 @@ input[type='color'] {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 12px;
   padding: 14px 0;
   border-bottom: 1px solid var(--border);
   cursor: pointer;
@@ -297,6 +298,41 @@ input[type='color'] {
 
 .list-item:hover {
   opacity: 0.7;
+}
+
+.list-item--row {
+  cursor: default;
+}
+
+.list-item--row:hover {
+  opacity: 1;
+}
+
+.list-item-main {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+  transition: opacity 0.15s;
+}
+
+.list-item-main:hover {
+  opacity: 0.7;
+}
+
+.list-item-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.list-item-delete {
+  display: none;
+}
+
+.list-item--row:hover .list-item-delete,
+.list-item--row:focus-within .list-item-delete {
+  display: inline;
 }
 
 .list-item:last-child {
@@ -322,6 +358,78 @@ input[type='color'] {
 
 .text-btn:hover {
   color: var(--text-primary);
+}
+
+.text-btn--danger:hover {
+  color: #c42b1c;
+}
+
+.confirm-dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: color-mix(in srgb, var(--text-primary) 28%, transparent);
+}
+
+.confirm-dialog {
+  width: min(100%, 360px);
+  padding: 24px;
+  background: var(--paper-from);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: 0 12px 40px color-mix(in srgb, var(--text-primary) 12%, transparent);
+}
+
+.confirm-dialog--wide {
+  width: min(100%, 440px);
+}
+
+.confirm-dialog-title {
+  margin: 0;
+  font-size: 1.05em;
+  font-weight: 600;
+}
+
+.confirm-dialog-desc {
+  margin-top: 10px;
+  font-size: 0.9em;
+  color: color-mix(in srgb, var(--text-primary) 78%, var(--text-muted));
+  line-height: 1.5;
+}
+
+.confirm-dialog-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 16px;
+  font-size: 0.85em;
+  color: color-mix(in srgb, var(--text-primary) 78%, var(--text-muted));
+}
+
+.confirm-dialog-require-name {
+  display: block;
+  margin-top: 6px;
+  color: var(--text-primary);
+  font-weight: 500;
+  word-break: break-all;
+}
+
+.confirm-dialog-field input {
+  width: 100%;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+  color: var(--text-primary);
+}
+
+.confirm-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 16px;
+  margin-top: 20px;
 }
 
 .setting-row {

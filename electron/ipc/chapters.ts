@@ -1,5 +1,5 @@
 import { ipcMain } from 'electron'
-import { readFile, writeFile, mkdir } from 'fs/promises'
+import { readFile, writeFile, mkdir, unlink } from 'fs/promises'
 import { getChapterPath, getChaptersDir } from '../lib/paths'
 import { countWords } from '../lib/wordCount'
 import { getBookEntry, getBookData, updateBookData } from './books'
@@ -100,5 +100,28 @@ export function registerChaptersIpc(): void {
     }
 
     return { wordCount: newCount, delta }
+  })
+
+  ipcMain.handle('chapters:delete', async (_event, bookId: string, chapterId: string) => {
+    const entry = await getBookEntry(bookId)
+    if (!entry) throw new Error('书籍不存在')
+
+    const book = await getBookData(entry.path)
+    if (!book) throw new Error('书籍数据不存在')
+
+    const index = book.chapters.findIndex((c) => c.id === chapterId)
+    if (index === -1) throw new Error('章节不存在')
+
+    book.chapters.splice(index, 1)
+    book.updatedAt = new Date().toISOString()
+    await updateBookData(entry.path, book)
+
+    try {
+      await unlink(getChapterPath(entry.path, chapterId))
+    } catch {
+      // Chapter file may already be missing
+    }
+
+    return { ok: true }
   })
 }

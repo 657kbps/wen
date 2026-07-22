@@ -22,6 +22,7 @@ export interface Api {
     updateMeta: (bookId: string, name: string) => Promise<import('./types').LibraryBook>
     setPath: (bookId: string, newPath?: string) => Promise<import('./types').LibraryBook>
     get: (bookId: string) => Promise<import('./types').BookWithMeta | null>
+    delete: (bookId: string) => Promise<{ ok: true }>
   }
   chapters: {
     list: (bookId: string) => Promise<import('./types').ChapterMeta[]>
@@ -29,6 +30,7 @@ export interface Api {
     rename: (bookId: string, chapterId: string, title: string) => Promise<import('./types').ChapterMeta>
     read: (bookId: string, chapterId: string) => Promise<string>
     write: (bookId: string, chapterId: string, content: string) => Promise<import('./types').WriteResult>
+    delete: (bookId: string, chapterId: string) => Promise<{ ok: true }>
   }
   settings: {
     get: () => Promise<AppSettings>

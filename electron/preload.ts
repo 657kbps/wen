@@ -29,7 +29,8 @@ const api = {
     open: (bookId: string) => ipcRenderer.invoke('books:open', bookId),
     updateMeta: (bookId: string, name: string) => ipcRenderer.invoke('books:updateMeta', bookId, name),
     setPath: (bookId: string, newPath?: string) => ipcRenderer.invoke('books:setPath', bookId, newPath),
-    get: (bookId: string) => ipcRenderer.invoke('books:get', bookId)
+    get: (bookId: string) => ipcRenderer.invoke('books:get', bookId),
+    delete: (bookId: string) => ipcRenderer.invoke('books:delete', bookId)
   },
   chapters: {
     list: (bookId: string) => ipcRenderer.invoke('chapters:list', bookId),
@@ -38,7 +39,8 @@ const api = {
       ipcRenderer.invoke('chapters:rename', bookId, chapterId, title),
     read: (bookId: string, chapterId: string) => ipcRenderer.invoke('chapters:read', bookId, chapterId),
     write: (bookId: string, chapterId: string, content: string) =>
-      ipcRenderer.invoke('chapters:write', bookId, chapterId, content)
+      ipcRenderer.invoke('chapters:write', bookId, chapterId, content),
+    delete: (bookId: string, chapterId: string) => ipcRenderer.invoke('chapters:delete', bookId, chapterId)
   },
   settings: {
     get: () => ipcRenderer.invoke('settings:get'),

@@ -78,8 +78,8 @@ export function HomePage() {
       {loading ? (
         <p className="text-sm text-(--text-muted)">加载中…</p>
       ) : books.length === 0 && !creating ? (
-        <button type="button" className="text-btn gap-1.5" onClick={() => setCreating(true)}>
-          新建书籍
+        <button type="button" className="text-btn gap-1.5" title="新建书籍" onClick={() => setCreating(true)}>
+          + 新建书籍
         </button>
       ) : (
         <ul>

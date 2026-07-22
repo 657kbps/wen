@@ -39,7 +39,8 @@ export const api = {
       getApi().books.updateMeta(bookId, name),
     setPath: (bookId: string, newPath?: string): Promise<LibraryBook> =>
       getApi().books.setPath(bookId, newPath),
-    get: (bookId: string): Promise<BookWithMeta | null> => getApi().books.get(bookId)
+    get: (bookId: string): Promise<BookWithMeta | null> => getApi().books.get(bookId),
+    delete: (bookId: string): Promise<{ ok: true }> => getApi().books.delete(bookId)
   },
   chapters: {
     list: (bookId: string): Promise<ChapterMeta[]> => getApi().chapters.list(bookId),
@@ -50,7 +51,9 @@ export const api = {
     read: (bookId: string, chapterId: string): Promise<string> =>
       getApi().chapters.read(bookId, chapterId),
     write: (bookId: string, chapterId: string, content: string): Promise<WriteResult> =>
-      getApi().chapters.write(bookId, chapterId, content)
+      getApi().chapters.write(bookId, chapterId, content),
+    delete: (bookId: string, chapterId: string): Promise<{ ok: true }> =>
+      getApi().chapters.delete(bookId, chapterId)
   },
   settings: {
     get: (): Promise<AppSettings> => getApi().settings.get(),
