@@ -18,7 +18,7 @@ export function StatsPage() {
       <div className="space-y-8">
         <div className="space-y-6">
           <div>
-            <p className="text-sm text-(--text-muted)">总字数</p>
+            <p className="text-sm text-(--text-muted)">已保存总字数</p>
             <p className="mt-1 text-3xl font-light">{stats.savedWords.toLocaleString()}</p>
           </div>
           <div>

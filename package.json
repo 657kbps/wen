@@ -50,7 +50,7 @@
     "files": [
       "out/**/*"
     ],
-    "icon": "build/icon.png",
+    "icon": "build/logo.png",
     "linux": {
       "executableName": "just-write-it",
       "syncDesktopName": true,

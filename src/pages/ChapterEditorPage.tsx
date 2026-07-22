@@ -135,22 +135,28 @@ export function ChapterEditorPage() {
         </>
       }
     >
-      <div className="flex h-full flex-col">
-        <input
-          type="text"
-          value={title}
-          onChange={(e) => setTitle(e.target.value)}
-          onBlur={handleTitleBlur}
-          className="editor-chapter-title shrink-0 w-full border-b border-(--border)"
-          placeholder="章节标题"
-          style={{ fontFamily: settings.editorFont }}
-        />
-        <PlainTextEditor
-          key={chapterId}
-          initialText={content}
-          settings={settings}
-          onChange={handleContentChange}
-        />
+      <div className="editor-scroll-shell relative h-full min-h-0">
+        <div className="editor-scroll-fade editor-scroll-fade--top" aria-hidden />
+        <div className="editor-scroll-fade editor-scroll-fade--bottom" aria-hidden />
+        <div className="editor-scroll h-full min-h-0 overflow-auto">
+          <div className="editor-scroll-inner">
+            <input
+              type="text"
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              onBlur={handleTitleBlur}
+              className="editor-chapter-title w-full border-b border-(--border)"
+              placeholder="章节标题"
+              style={{ fontFamily: settings.editorFont }}
+            />
+            <PlainTextEditor
+              key={chapterId}
+              initialText={content}
+              settings={settings}
+              onChange={handleContentChange}
+            />
+          </div>
+        </div>
       </div>
     </PageShell>
   )

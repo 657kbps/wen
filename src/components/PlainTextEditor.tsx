@@ -34,9 +34,13 @@ export function PlainTextEditor({ initialText, settings, onChange }: Props) {
     }
   })
 
+  const focusEditor = () => {
+    editor?.chain().focus('end').run()
+  }
+
   return (
     <div
-      className="editor-text flex min-h-0 flex-1 flex-col"
+      className="editor-text"
       style={{
         fontFamily: settings.editorFont,
         fontSize: `${settings.editorFontSize}px`,
@@ -44,8 +48,23 @@ export function PlainTextEditor({ initialText, settings, onChange }: Props) {
         letterSpacing: '0.02em',
         ['--paragraph-spacing' as string]: `${settings.paragraphSpacing}em`
       }}
+      onMouseDown={(e) => {
+        if (e.target === e.currentTarget) {
+          e.preventDefault()
+          focusEditor()
+        }
+      }}
     >
-      <EditorContent editor={editor} className="editor-content flex min-h-0 flex-1 flex-col" />
+      <EditorContent
+        editor={editor}
+        className="editor-content"
+        onMouseDown={(e) => {
+          if (e.target === e.currentTarget) {
+            e.preventDefault()
+            focusEditor()
+          }
+        }}
+      />
     </div>
   )
 }

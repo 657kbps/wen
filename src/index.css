@@ -183,7 +183,75 @@ input[type='color'] {
   line-height: 1.5;
 }
 
+.editor-scroll-shell {
+  --editor-scroll-fade-size: 2rem;
+}
+
+.editor-scroll-fade {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: var(--editor-scroll-fade-size);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.editor-scroll-fade--top {
+  top: 0;
+  background: linear-gradient(
+    to bottom,
+    var(--paper-from),
+    color-mix(in srgb, var(--paper-from) 55%, transparent),
+    transparent
+  );
+}
+
+.editor-scroll-fade--bottom {
+  bottom: 0;
+  background: linear-gradient(
+    to top,
+    var(--paper-from),
+    color-mix(in srgb, var(--paper-from) 55%, transparent),
+    transparent
+  );
+}
+
+.editor-scroll-inner {
+  display: flex;
+  min-height: 100%;
+  flex-direction: column;
+}
+
+.editor-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--text-muted) 55%, transparent) transparent;
+}
+
+.editor-scroll::-webkit-scrollbar {
+  width: 8px;
+}
+
+.editor-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.editor-scroll::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--text-muted) 45%, transparent);
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+.editor-scroll::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in srgb, var(--accent) 70%, transparent);
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
 .editor-text {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
   font-family: var(--editor-font);
   font-size: var(--font-size);
   line-height: var(--line-height);
@@ -191,27 +259,22 @@ input[type='color'] {
 
 .editor-content {
   display: flex;
-  min-height: 0;
-  flex: 1;
+  flex: 1 0 auto;
   flex-direction: column;
 }
 
 .editor-content .tiptap {
   display: flex;
-  min-height: 0;
-  flex: 1;
+  flex: 1 0 auto;
   flex-direction: column;
 }
 
 .editor-prosemirror {
-  flex: 1;
-  min-height: 0;
-  overflow: auto;
+  flex: 1 0 auto;
+  padding-bottom: 8rem;
   outline: none;
   color: var(--text-primary);
   background: var(--paper-from);
-  scrollbar-width: thin;
-  scrollbar-color: color-mix(in srgb, var(--text-muted) 55%, transparent) transparent;
 }
 
 .editor-prosemirror p {
@@ -220,27 +283,6 @@ input[type='color'] {
 
 .editor-prosemirror p + p {
   margin-top: var(--paragraph-spacing);
-}
-
-.editor-prosemirror::-webkit-scrollbar {
-  width: 8px;
-}
-
-.editor-prosemirror::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.editor-prosemirror::-webkit-scrollbar-thumb {
-  background: color-mix(in srgb, var(--text-muted) 45%, transparent);
-  border-radius: 999px;
-  border: 2px solid transparent;
-  background-clip: padding-box;
-}
-
-.editor-prosemirror::-webkit-scrollbar-thumb:hover {
-  background: color-mix(in srgb, var(--accent) 70%, transparent);
-  border: 2px solid transparent;
-  background-clip: padding-box;
 }
 
 .list-item {
