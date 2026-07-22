@@ -22,7 +22,3 @@ export function registerSettingsIpc(): void {
     return merged
   })
 }
-
-export async function getAppSettings(): Promise<AppSettings> {
-  return loadSettings()
-}

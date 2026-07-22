@@ -1,6 +1,6 @@
 /** Generate a calm, reading-friendly palette from a seed accent color. */
 
-export interface ThemeVars {
+interface ThemeVars {
   paperFrom: string
   paperTo: string
   textPrimary: string

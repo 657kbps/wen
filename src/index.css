@@ -5,7 +5,7 @@
   --ui-font-size: 16px;
   --editor-font: 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', serif;
   --font-size: 18px;
-  --line-height: 2;
+  --line-height: 1.5;
   --paragraph-spacing: 1.5em;
   --paper-from: #f7f8f6;
   --paper-to: #eef1ec;
@@ -261,39 +261,11 @@ input[type='color'] {
   border-bottom: none;
 }
 
-.icon-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: var(--page-header-content-height);
-  height: var(--page-header-content-height);
-  color: var(--text-muted);
-  transition: color 0.15s;
-}
-
 .icon-sm {
   display: block;
   width: 1rem;
   height: 1rem;
   flex-shrink: 0;
-}
-
-.icon-md {
-  display: block;
-  width: 1.125rem;
-  height: 1.125rem;
-  flex-shrink: 0;
-}
-
-.icon-lg {
-  display: block;
-  width: 1.35rem;
-  height: 1.35rem;
-  flex-shrink: 0;
-}
-
-.icon-btn:hover {
-  color: var(--text-primary);
 }
 
 .fullscreen-btn {

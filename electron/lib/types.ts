@@ -46,7 +46,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   uiFontSize: 16,
   editorFont: '"Noto Serif SC", "Source Han Serif SC", "Songti SC", serif',
   editorFontSize: 18,
-  lineHeight: 2,
+  lineHeight: 1.5,
   paragraphSpacing: 1.5
 }
 

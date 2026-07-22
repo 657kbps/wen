@@ -76,7 +76,7 @@ export function ChaptersPage() {
       )}
 
       {loading ? (
-        <p className="text-sm text-(--text-muted)">加载中…</p>
+        <p className="text-md text-(--text-muted)">加载中…</p>
       ) : chapters.length === 0 && !creating ? (
         <button type="button" className="text-btn gap-1.5" onClick={() => setCreating(true)}>
           新建章节

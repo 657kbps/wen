@@ -1,7 +1,7 @@
 import type { JSONContent } from '@tiptap/core'
 
 /** Split pasted plain text into lines; strip a single trailing newline. */
-export function splitPastedLines(text: string): string[] {
+function splitPastedLines(text: string): string[] {
   const lines = text.split(/\r?\n/)
   while (lines.length > 1 && lines.at(-1) === '') {
     lines.pop()
@@ -10,7 +10,7 @@ export function splitPastedLines(text: string): string[] {
 }
 
 /** Paragraph nodes for one line per paragraph (document load). */
-export function plainTextToParagraphs(text: string): JSONContent[] {
+function plainTextToParagraphs(text: string): JSONContent[] {
   return splitPastedLines(text).map((line) => ({
     type: 'paragraph',
     content: line ? [{ type: 'text', text: line }] : []

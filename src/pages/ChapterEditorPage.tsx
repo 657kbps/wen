@@ -1,4 +1,3 @@
-import { LuMaximize2, LuMinimize2 } from 'react-icons/lu'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { PageShell } from '@/components/PageShell'

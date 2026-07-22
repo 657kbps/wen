@@ -82,8 +82,8 @@ export function AppSettingsPage() {
             <button
               type="button"
               className="setting-icon-btn"
-              aria-label="重置为默认界面字体"
-              title="重置为默认界面字体"
+              aria-label="重置为默认"
+              title="重置为默认"
               onClick={() => update({ uiFont: DEFAULT_UI_FONT })}
             >
               <LuRotateCcw aria-hidden />
@@ -122,8 +122,8 @@ export function AppSettingsPage() {
             <button
               type="button"
               className="setting-icon-btn"
-              aria-label="重置为默认编辑字体"
-              title="重置为默认编辑字体"
+              aria-label="重置为默认"
+              title="重置为默认"
               onClick={() => update({ editorFont: DEFAULT_EDITOR_FONT })}
             >
               <LuRotateCcw aria-hidden />
@@ -161,8 +161,8 @@ export function AppSettingsPage() {
           <div className="setting-control">
             <Slider
               id="lineHeight"
-              min={1.4}
-              max={2.4}
+              min={1.0}
+              max={3.0}
               step={0.1}
               value={settings.lineHeight}
               onChange={(lineHeight) => update({ lineHeight })}
@@ -176,8 +176,8 @@ export function AppSettingsPage() {
           <div className="setting-control">
             <Slider
               id="paragraphSpacing"
-              min={0.8}
-              max={2}
+              min={1.0}
+              max={3.0}
               step={0.1}
               value={settings.paragraphSpacing}
               onChange={(paragraphSpacing) => update({ paragraphSpacing })}

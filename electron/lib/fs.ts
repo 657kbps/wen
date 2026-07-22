@@ -1,4 +1,4 @@
-import { readFile, writeFile, mkdir, access, rename, cp } from 'fs/promises'
+import { readFile, writeFile, mkdir, access } from 'fs/promises'
 import { constants } from 'fs'
 import { dirname } from 'path'
 
@@ -22,13 +22,5 @@ export async function pathExists(filePath: string): Promise<boolean> {
     return true
   } catch {
     return false
-  }
-}
-
-export async function moveDirectory(from: string, to: string): Promise<void> {
-  try {
-    await rename(from, to)
-  } catch {
-    await cp(from, to, { recursive: true })
   }
 }
