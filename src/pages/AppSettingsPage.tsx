@@ -1,10 +1,16 @@
 import { useEffect, useMemo, useState } from 'react'
+import { LuRotateCcw } from 'react-icons/lu'
 import { PageShell } from '@/components/PageShell'
 import { Select } from '@/components/Select'
 import { Slider } from '@/components/Slider'
 import { api } from '@/lib/api'
 import { applySettingsToDom } from '@/lib/applySettings'
-import { cssFontToFamily, familyToCss } from '@/lib/fonts'
+import {
+  cssFontToFamily,
+  DEFAULT_EDITOR_FONT,
+  DEFAULT_UI_FONT,
+  familyToCss
+} from '@/lib/fonts'
 import type { AppSettings } from '@/lib/types'
 
 function buildFontOptions(
@@ -72,16 +78,27 @@ export function AppSettingsPage() {
 
         <div className="setting-row">
           <label htmlFor="uiFont">界面字体</label>
-          <Select
-            id="uiFont"
-            value={
-              uiFontOptions.find(
-                (o) => cssFontToFamily(o.value) === cssFontToFamily(settings.uiFont)
-              )?.value ?? settings.uiFont
-            }
-            options={uiFontOptions}
-            onChange={(uiFont) => update({ uiFont })}
-          />
+          <div className="setting-font-control">
+            <button
+              type="button"
+              className="setting-icon-btn"
+              aria-label="重置为默认界面字体"
+              title="重置为默认界面字体"
+              onClick={() => update({ uiFont: DEFAULT_UI_FONT })}
+            >
+              <LuRotateCcw aria-hidden />
+            </button>
+            <Select
+              id="uiFont"
+              value={
+                uiFontOptions.find(
+                  (o) => cssFontToFamily(o.value) === cssFontToFamily(settings.uiFont)
+                )?.value ?? settings.uiFont
+              }
+              options={uiFontOptions}
+              onChange={(uiFont) => update({ uiFont })}
+            />
+          </div>
         </div>
 
         <div className="setting-row">
@@ -101,16 +118,27 @@ export function AppSettingsPage() {
 
         <div className="setting-row">
           <label htmlFor="editorFont">编辑字体</label>
-          <Select
-            id="editorFont"
-            value={
-              editorFontOptions.find(
-                (o) => cssFontToFamily(o.value) === cssFontToFamily(settings.editorFont)
-              )?.value ?? settings.editorFont
-            }
-            options={editorFontOptions}
-            onChange={(editorFont) => update({ editorFont })}
-          />
+          <div className="setting-font-control">
+            <button
+              type="button"
+              className="setting-icon-btn"
+              aria-label="重置为默认编辑字体"
+              title="重置为默认编辑字体"
+              onClick={() => update({ editorFont: DEFAULT_EDITOR_FONT })}
+            >
+              <LuRotateCcw aria-hidden />
+            </button>
+            <Select
+              id="editorFont"
+              value={
+                editorFontOptions.find(
+                  (o) => cssFontToFamily(o.value) === cssFontToFamily(settings.editorFont)
+                )?.value ?? settings.editorFont
+              }
+              options={editorFontOptions}
+              onChange={(editorFont) => update({ editorFont })}
+            />
+          </div>
         </div>
 
         <div className="setting-row">

@@ -2,7 +2,9 @@ import { LuMaximize2, LuMinimize2 } from 'react-icons/lu'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { PageShell } from '@/components/PageShell'
+import { PlainTextEditor } from '@/components/PlainTextEditor'
 import { api } from '@/lib/api'
+import { applySettingsToDom } from '@/lib/applySettings'
 import type { AppSettings } from '@/lib/types'
 import { countWords } from '@/lib/wordCount'
 
@@ -15,8 +17,6 @@ export function ChapterEditorPage() {
   const [loading, setLoading] = useState(true)
   const [isFullscreen, setIsFullscreen] = useState(false)
   const contentRef = useRef(content)
-  const textareaRef = useRef<HTMLTextAreaElement>(null)
-  const caretPlacedRef = useRef(false)
   const saveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   const wordCount = useMemo(() => countWords(content), [content])
@@ -30,7 +30,6 @@ export function ChapterEditorPage() {
     if (!bookId || !chapterId) return
 
     setLoading(true)
-    caretPlacedRef.current = false
 
     const [bookData, chapterContent, appSettings, chapters] = await Promise.all([
       api.books.get(bookId),
@@ -54,6 +53,7 @@ export function ChapterEditorPage() {
     setContent(chapterContent)
     contentRef.current = chapterContent
     setSettings(appSettings)
+    applySettingsToDom(appSettings)
     setLoading(false)
 
     document.title = `${chapter.title} — Just Write It`
@@ -65,17 +65,6 @@ export function ChapterEditorPage() {
       document.title = 'Just Write It'
     }
   }, [load])
-
-  useEffect(() => {
-    if (loading || !settings || caretPlacedRef.current) return
-    const el = textareaRef.current
-    if (!el) return
-
-    caretPlacedRef.current = true
-    const len = content.length
-    el.focus()
-    el.setSelectionRange(len, len)
-  }, [loading, settings, content])
 
   const saveContent = useCallback(
     async (text: string) => {
@@ -137,16 +126,12 @@ export function ChapterEditorPage() {
           <span className="text-sm text-(--text-muted)">{wordCount.toLocaleString()} 字</span>
           <button
             type="button"
-            className="icon-btn fullscreen-btn"
+            className="text-btn fullscreen-btn"
             onClick={() => void toggleFullscreen()}
             aria-label={isFullscreen ? '退出全屏' : '全屏'}
             title={isFullscreen ? '退出全屏 (F11)' : '全屏 (F11)'}
           >
-            {isFullscreen ? (
-              <LuMinimize2 className="icon-sm" aria-hidden />
-            ) : (
-              <LuMaximize2 className="icon-sm" aria-hidden />
-            )}
+            {isFullscreen ? '退出全屏' : '全屏'}
           </button>
         </>
       }
@@ -157,22 +142,15 @@ export function ChapterEditorPage() {
           value={title}
           onChange={(e) => setTitle(e.target.value)}
           onBlur={handleTitleBlur}
-          className="editor-text editor-chapter-title shrink-0 w-full border-b border-(--border) pb-2 text-xl"
+          className="editor-chapter-title shrink-0 w-full border-b border-(--border)"
           placeholder="章节标题"
           style={{ fontFamily: settings.editorFont }}
         />
-        <textarea
-          ref={textareaRef}
-          className="editor-text editor-textarea flex-1"
-          value={content}
-          onChange={(e) => handleContentChange(e.target.value)}
-          style={{
-            fontFamily: settings.editorFont,
-            fontSize: `${settings.editorFontSize}px`,
-            lineHeight: settings.lineHeight,
-            letterSpacing: '0.02em'
-          }}
-          spellCheck={false}
+        <PlainTextEditor
+          key={chapterId}
+          initialText={content}
+          settings={settings}
+          onChange={handleContentChange}
         />
       </div>
     </PageShell>
