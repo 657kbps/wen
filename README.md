@@ -1,0 +1,93 @@
+# Just Write It
+
+极简写作桌面应用。专注于写作本身，没有多余干扰。
+
+## 功能
+
+- **书籍与章节管理** — 创建多本书籍，每本书包含多个章节，章节内容以 Markdown 文件保存
+- **自动保存** — 编辑时 500ms 防抖自动保存，无需手动操作
+- **字数统计** — 实时显示当前章节字数；全局统计总字数、输入总字数及近一年写作热力图
+- **个性化设置** — 主题颜色、界面/编辑字体与字号、行距、段距均可调节
+- **全屏写作** — 支持 F11 或按钮切换全屏，沉浸式写作
+- **本地存储** — 书籍数据保存在你选择的目录，应用配置与统计保存在用户数据目录
+
+## 技术栈
+
+- [Electron](https://www.electronjs.org/) 36
+- [React](https://react.dev/) 19 + [React Router](https://reactrouter.com/)
+- [TypeScript](https://www.typescriptlang.org/)
+- [Vite](https://vite.dev/) + [electron-vite](https://electron-vite.org/)
+- [Tailwind CSS](https://tailwindcss.com/) 4
+
+## 环境要求
+
+- Node.js 18+
+- pnpm（推荐）
+
+## 开发
+
+```bash
+# 安装依赖
+pnpm install
+
+# 启动开发模式
+pnpm dev
+```
+
+## 构建与打包
+
+```bash
+# 编译
+pnpm build
+
+# 本地预览编译结果
+pnpm preview
+
+# 打包 Linux RPM（输出至 release/）
+pnpm dist:rpm
+```
+
+## 数据存储
+
+### 书籍数据
+
+每本书对应一个目录，由用户在创建时选择保存位置：
+
+```
+<书籍目录>/
+├── book.json          # 书籍元数据与章节列表
+└── chapters/
+    ├── <章节ID>.md    # 章节正文（Markdown）
+    └── ...
+```
+
+### 应用数据
+
+保存在 Electron 用户数据目录（`app.getPath('userData')`）：
+
+| 文件 | 说明 |
+|------|------|
+| `library.json` | 书籍库索引（名称、路径、最近打开时间） |
+| `settings.json` | 应用设置 |
+| `stats.json` | 写作统计（输入总字数、每日字数） |
+
+## 项目结构
+
+```
+just-write-it/
+├── electron/           # Electron 主进程
+│   ├── main.ts         # 应用入口
+│   ├── preload.ts      # 预加载脚本（IPC 桥接）
+│   ├── ipc/            # IPC 处理器（书籍、章节、设置、统计）
+│   └── lib/            # 主进程工具库
+├── src/                # 渲染进程（React）
+│   ├── pages/          # 页面组件
+│   ├── components/     # 通用组件
+│   └── lib/            # 前端工具与 API 封装
+├── build/              # 应用图标等资源
+└── index.html          # 渲染进程入口
+```
+
+## 许可证
+
+MIT
