@@ -1,0 +1,45 @@
+import { contextBridge, ipcRenderer } from 'electron'
+
+const api = {
+  app: {
+    getVersion: () => ipcRenderer.invoke('app:getVersion') as Promise<string>,
+    listFonts: () => ipcRenderer.invoke('app:listFonts') as Promise<string[]>
+  },
+  window: {
+    isFullscreen: () => ipcRenderer.invoke('window:isFullscreen') as Promise<boolean>,
+    toggleFullscreen: () => ipcRenderer.invoke('window:toggleFullscreen') as Promise<boolean>,
+    onFullscreenChange: (callback: (isFullscreen: boolean) => void) => {
+      const listener = (_event: Electron.IpcRendererEvent, isFullscreen: boolean) => callback(isFullscreen)
+      ipcRenderer.on('window:fullscreen-changed', listener)
+      return () => ipcRenderer.removeListener('window:fullscreen-changed', listener)
+    }
+  },
+  books: {
+    list: () => ipcRenderer.invoke('books:list'),
+    create: (name: string) => ipcRenderer.invoke('books:create', name),
+    open: (bookId: string) => ipcRenderer.invoke('books:open', bookId),
+    updateMeta: (bookId: string, name: string) => ipcRenderer.invoke('books:updateMeta', bookId, name),
+    setPath: (bookId: string, newPath?: string) => ipcRenderer.invoke('books:setPath', bookId, newPath),
+    get: (bookId: string) => ipcRenderer.invoke('books:get', bookId)
+  },
+  chapters: {
+    list: (bookId: string) => ipcRenderer.invoke('chapters:list', bookId),
+    create: (bookId: string, title: string) => ipcRenderer.invoke('chapters:create', bookId, title),
+    rename: (bookId: string, chapterId: string, title: string) =>
+      ipcRenderer.invoke('chapters:rename', bookId, chapterId, title),
+    read: (bookId: string, chapterId: string) => ipcRenderer.invoke('chapters:read', bookId, chapterId),
+    write: (bookId: string, chapterId: string, content: string) =>
+      ipcRenderer.invoke('chapters:write', bookId, chapterId, content)
+  },
+  settings: {
+    get: () => ipcRenderer.invoke('settings:get'),
+    set: (settings: Record<string, unknown>) => ipcRenderer.invoke('settings:set', settings)
+  },
+  stats: {
+    get: () => ipcRenderer.invoke('stats:get')
+  }
+}
+
+contextBridge.exposeInMainWorld('api', api)
+
+export type Api = typeof api

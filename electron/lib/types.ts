@@ -1,0 +1,72 @@
+export interface ChapterMeta {
+  id: string
+  title: string
+  createdAt: string
+  updatedAt: string
+  wordCount: number
+}
+
+export interface BookData {
+  id: string
+  name: string
+  createdAt: string
+  updatedAt: string
+  chapters: ChapterMeta[]
+}
+
+export interface LibraryBook {
+  id: string
+  name: string
+  path: string
+  lastOpenedAt: string
+}
+
+export interface LibraryData {
+  books: LibraryBook[]
+}
+
+export interface AppSettings {
+  themeColor: string
+  uiFont: string
+  uiFontSize: number
+  editorFont: string
+  editorFontSize: number
+  lineHeight: number
+  paragraphSpacing: number
+}
+
+export interface StatsData {
+  totalWords: number
+  days: Record<string, number>
+}
+
+export const DEFAULT_SETTINGS: AppSettings = {
+  themeColor: '#5c6b5a',
+  uiFont: 'system-ui, -apple-system, "Segoe UI", sans-serif',
+  uiFontSize: 16,
+  editorFont: '"Noto Serif SC", "Source Han Serif SC", "Songti SC", serif',
+  editorFontSize: 18,
+  lineHeight: 2,
+  paragraphSpacing: 1.5
+}
+
+export const DEFAULT_STATS: StatsData = {
+  totalWords: 0,
+  days: {}
+}
+
+/** Merge stored JSON with defaults; migrate legacy `fontSize` → `editorFontSize`. */
+export function normalizeSettings(raw: Partial<AppSettings> & { fontSize?: number }): AppSettings {
+  const editorFontSize =
+    raw.editorFontSize ?? raw.fontSize ?? DEFAULT_SETTINGS.editorFontSize
+
+  return {
+    themeColor: raw.themeColor ?? DEFAULT_SETTINGS.themeColor,
+    uiFont: raw.uiFont ?? DEFAULT_SETTINGS.uiFont,
+    uiFontSize: raw.uiFontSize ?? DEFAULT_SETTINGS.uiFontSize,
+    editorFont: raw.editorFont ?? DEFAULT_SETTINGS.editorFont,
+    editorFontSize,
+    lineHeight: raw.lineHeight ?? DEFAULT_SETTINGS.lineHeight,
+    paragraphSpacing: raw.paragraphSpacing ?? DEFAULT_SETTINGS.paragraphSpacing
+  }
+}

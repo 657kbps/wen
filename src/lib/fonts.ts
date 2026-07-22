@@ -1,0 +1,11 @@
+/** Extract the primary family name from a CSS font-family stack. */
+export function cssFontToFamily(css: string): string {
+  const first = css.split(',')[0]?.trim() ?? css
+  return first.replace(/^["']|["']$/g, '')
+}
+
+/** Build a CSS font-family value from a system font family name. */
+export function familyToCss(family: string, fallback: 'sans-serif' | 'serif'): string {
+  const escaped = family.replace(/\\/g, '\\\\').replace(/"/g, '\\"')
+  return `"${escaped}", ${fallback}`
+}

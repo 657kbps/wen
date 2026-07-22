@@ -1,0 +1,63 @@
+{
+  "name": "just-write-it",
+  "version": "1.0.0",
+  "description": "极简写作桌面应用",
+  "homepage": "https://github.com/just-write-it/just-write-it",
+  "desktopName": "just-write-it",
+  "main": "./out/main/index.js",
+  "author": "Just Write It",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "dev": "env -u ELECTRON_RUN_AS_NODE electron-vite dev",
+    "build": "electron-vite build",
+    "preview": "env -u ELECTRON_RUN_AS_NODE electron-vite preview",
+    "postinstall": "node node_modules/electron/install.js",
+    "dist": "electron-builder --linux",
+    "dist:rpm": "electron-builder --linux rpm"
+  },
+  "dependencies": {
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "react-icons": "^5.7.0",
+    "react-router-dom": "^7.6.2"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.1.8",
+    "@types/react": "^19.1.6",
+    "@types/react-dom": "^19.1.5",
+    "@vitejs/plugin-react": "^4.5.1",
+    "electron": "^36.4.0",
+    "electron-builder": "^26.0.12",
+    "electron-vite": "^3.1.0",
+    "tailwindcss": "^4.1.8",
+    "typescript": "^5.8.3",
+    "vite": "^6.3.5"
+  },
+  "build": {
+    "appId": "com.justwriteit.app",
+    "productName": "Just Write It",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "out/**/*"
+    ],
+    "icon": "build/icon.png",
+    "linux": {
+      "executableName": "just-write-it",
+      "syncDesktopName": true,
+      "target": [
+        {
+          "target": "rpm",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "category": "Office",
+      "maintainer": "Just Write It",
+      "vendor": "Just Write It"
+    }
+  }
+}

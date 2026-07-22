@@ -1,0 +1,15 @@
+node_modules
+out
+release
+dist
+*.log
+.DS_Store
+.pnpm-store
+.env
+.env.local
+.cursor
+.vscode
+.claude
+.codex
+.paseo
+.pi
