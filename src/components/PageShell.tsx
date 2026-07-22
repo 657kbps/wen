@@ -87,7 +87,9 @@ export function PageShell({
             </div>
           )}
         </header>
-        <main className={`flex-1 pb-6 ${fullHeight ? 'overflow-hidden' : ''}`}>{children}</main>
+        <main className={`flex flex-1 flex-col pb-6 ${fullHeight ? 'overflow-hidden' : ''}`}>
+          {children}
+        </main>
       </div>
     </div>
   )

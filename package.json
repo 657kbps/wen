@@ -2,7 +2,7 @@
   "name": "just-write-it",
   "version": "1.0.0",
   "description": "极简写作应用",
-  "homepage": "https://github.com/just-write-it/just-write-it",
+  "homepage": "https://github.com/657kbps/just-write-it",
   "desktopName": "just-write-it",
   "main": "./out/main/index.js",
   "author": "Just Write It",

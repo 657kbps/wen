@@ -78,16 +78,20 @@ export function HomePage() {
       )}
 
       {loading ? (
-        <p className="text-sm text-(--text-muted)">{t('common.loading')}</p>
+        <div className="flex flex-1 items-center justify-center">
+          <p className="text-sm text-(--text-muted)">{t('common.loading')}</p>
+        </div>
       ) : books.length === 0 && !creating ? (
-        <button
-          type="button"
-          className="text-btn gap-1.5"
-          title={t('home.newBook')}
-          onClick={() => setCreating(true)}
-        >
-          {t('home.newBookEmpty')}
-        </button>
+        <div className="flex flex-1 items-center justify-center">
+          <button
+            type="button"
+            className="text-btn gap-1.5"
+            title={t('home.newBook')}
+            onClick={() => setCreating(true)}
+          >
+            {t('home.newBookEmpty')}
+          </button>
+        </div>
       ) : (
         <ul>
           {books.map((book) => (

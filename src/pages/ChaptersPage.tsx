@@ -95,16 +95,20 @@ export function ChaptersPage() {
       )}
 
       {loading ? (
-        <p className="text-md text-(--text-muted)">{t('common.loading')}</p>
+        <div className="flex flex-1 items-center justify-center">
+          <p className="text-md text-(--text-muted)">{t('common.loading')}</p>
+        </div>
       ) : chapters.length === 0 && !creating ? (
-        <button
-          type="button"
-          className="text-btn gap-1.5"
-          title={t('chapters.newChapter')}
-          onClick={() => setCreating(true)}
-        >
-          {t('chapters.newChapterEmpty')}
-        </button>
+        <div className="flex flex-1 items-center justify-center">
+          <button
+            type="button"
+            className="text-btn gap-1.5"
+            title={t('chapters.newChapter')}
+            onClick={() => setCreating(true)}
+          >
+            {t('chapters.newChapterEmpty')}
+          </button>
+        </div>
       ) : (
         <ul>
           {chapters.map((chapter) => (
