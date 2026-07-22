@@ -25,8 +25,13 @@ export interface LibraryData {
   books: LibraryBook[]
 }
 
+export type ColorMode = 'light' | 'dark' | 'system'
+export type Locale = 'zh-CN' | 'en'
+
 export interface AppSettings {
   themeColor: string
+  colorMode: ColorMode
+  locale: Locale
   uiFont: string
   uiFontSize: number
   editorFont: string
@@ -42,6 +47,8 @@ export interface StatsData {
 
 export const DEFAULT_SETTINGS: AppSettings = {
   themeColor: '#5c6b5a',
+  colorMode: 'system',
+  locale: 'zh-CN',
   uiFont: 'system-ui, -apple-system, "Segoe UI", sans-serif',
   uiFontSize: 16,
   editorFont: '"Noto Serif SC", "Source Han Serif SC", "Songti SC", serif',
@@ -60,8 +67,16 @@ export function normalizeSettings(raw: Partial<AppSettings> & { fontSize?: numbe
   const editorFontSize =
     raw.editorFontSize ?? raw.fontSize ?? DEFAULT_SETTINGS.editorFontSize
 
+  const colorMode =
+    raw.colorMode === 'light' || raw.colorMode === 'dark' || raw.colorMode === 'system'
+      ? raw.colorMode
+      : DEFAULT_SETTINGS.colorMode
+  const locale = raw.locale === 'en' || raw.locale === 'zh-CN' ? raw.locale : DEFAULT_SETTINGS.locale
+
   return {
     themeColor: raw.themeColor ?? DEFAULT_SETTINGS.themeColor,
+    colorMode,
+    locale,
     uiFont: raw.uiFont ?? DEFAULT_SETTINGS.uiFont,
     uiFontSize: raw.uiFontSize ?? DEFAULT_SETTINGS.uiFontSize,
     editorFont: raw.editorFont ?? DEFAULT_SETTINGS.editorFont,

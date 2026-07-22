@@ -506,7 +506,7 @@ input[type='color'] {
   padding: 0 10px;
   border: 1px solid var(--border);
   border-radius: 4px;
-  background: color-mix(in srgb, var(--paper-from) 88%, white);
+  background: color-mix(in srgb, var(--paper-from) 88%, var(--paper-to));
   color: var(--text-primary);
   text-align: left;
   transition:
@@ -517,7 +517,7 @@ input[type='color'] {
 
 .ui-select-trigger:hover {
   border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
-  background: color-mix(in srgb, var(--paper-to) 70%, white);
+  background: color-mix(in srgb, var(--paper-to) 70%, var(--paper-from));
 }
 
 .ui-select.is-open .ui-select-trigger {

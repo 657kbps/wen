@@ -7,9 +7,11 @@ import type {
   WriteResult
 } from './types'
 
+import { getRuntimeT } from '@/i18n'
+
 function getApi() {
   if (!window.api) {
-    throw new Error('Electron API 不可用')
+    throw new Error(getRuntimeT()('errors.apiUnavailable'))
   }
   return window.api
 }

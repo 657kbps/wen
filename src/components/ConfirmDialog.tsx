@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
+import { useT } from '@/i18n/I18nProvider'
 
 type Props = {
   title: string
@@ -19,8 +20,8 @@ type Props = {
 export function ConfirmDialog({
   title,
   description,
-  confirmLabel = '删除',
-  cancelLabel = '取消',
+  confirmLabel,
+  cancelLabel,
   requireText,
   requireTextLabel,
   requireTextPlaceholder,
@@ -30,10 +31,13 @@ export function ConfirmDialog({
   onConfirm,
   onCancel
 }: Props) {
+  const t = useT()
   const titleId = useId()
   const inputRef = useRef<HTMLInputElement>(null)
   const [typed, setTyped] = useState('')
   const canConfirm = !requireText || typed === requireText
+  const resolvedConfirmLabel = confirmLabel ?? t('common.delete')
+  const resolvedCancelLabel = cancelLabel ?? t('common.cancel')
 
   useEffect(() => {
     if (requireText) {
@@ -67,7 +71,7 @@ export function ConfirmDialog({
             <span>
               {requireTextLabel ?? (
                 <>
-                  请输入以下名称以确认
+                  {t('dialogs.confirmName')}
                   <span className="confirm-dialog-require-name">{requireText}</span>
                 </>
               )}
@@ -87,7 +91,7 @@ export function ConfirmDialog({
         )}
         <div className="confirm-dialog-actions">
           <button type="button" className="text-btn" onClick={onCancel} disabled={busy}>
-            {cancelLabel}
+            {resolvedCancelLabel}
           </button>
           <button
             type="button"
@@ -95,7 +99,7 @@ export function ConfirmDialog({
             onClick={onConfirm}
             disabled={!canConfirm || busy}
           >
-            {confirmLabel}
+            {resolvedConfirmLabel}
           </button>
         </div>
       </div>

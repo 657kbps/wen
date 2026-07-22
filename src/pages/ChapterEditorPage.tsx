@@ -2,12 +2,14 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { PageShell } from '@/components/PageShell'
 import { PlainTextEditor } from '@/components/PlainTextEditor'
+import { useT } from '@/i18n/I18nProvider'
 import { api } from '@/lib/api'
 import { applySettingsToDom } from '@/lib/applySettings'
 import type { AppSettings } from '@/lib/types'
 import { countWords } from '@/lib/wordCount'
 
 export function ChapterEditorPage() {
+  const t = useT()
   const { bookId, chapterId } = useParams<{ bookId: string; chapterId: string }>()
   const navigate = useNavigate()
   const [title, setTitle] = useState('')
@@ -106,7 +108,7 @@ export function ChapterEditorPage() {
 
   const handleTitleBlur = async () => {
     if (!bookId || !chapterId) return
-    const trimmed = title.trim() || '未命名章节'
+    const trimmed = title.trim() || t('common.untitledChapter')
     if (trimmed !== title) setTitle(trimmed)
     await api.chapters.rename(bookId, chapterId, trimmed)
     document.title = `${trimmed} — Just Write It`
@@ -117,20 +119,25 @@ export function ChapterEditorPage() {
   return (
     <PageShell
       backTo={`/book/${bookId}`}
-      backLabel="返回"
+      backLabel={t('common.back')}
       fullHeight
       flushHeaderBottom
       right={
         <>
-          <span className="text-sm text-(--text-muted)">{wordCount.toLocaleString()} 字</span>
+          <span className="text-sm text-(--text-muted)">
+            {t('editor.wordCount', {
+              count: wordCount,
+              formatted: wordCount.toLocaleString()
+            })}
+          </span>
           <button
             type="button"
             className="text-btn fullscreen-btn"
             onClick={() => void toggleFullscreen()}
-            aria-label={isFullscreen ? '退出全屏' : '全屏'}
-            title={isFullscreen ? '退出全屏 (F11)' : '全屏 (F11)'}
+            aria-label={isFullscreen ? t('editor.exitFullscreen') : t('editor.fullscreen')}
+            title={isFullscreen ? t('editor.exitFullscreenTitle') : t('editor.fullscreenTitle')}
           >
-            {isFullscreen ? '退出全屏' : '全屏'}
+            {isFullscreen ? t('editor.exitFullscreen') : t('editor.fullscreen')}
           </button>
         </>
       }
@@ -146,7 +153,7 @@ export function ChapterEditorPage() {
               onChange={(e) => setTitle(e.target.value)}
               onBlur={handleTitleBlur}
               className="editor-chapter-title w-full border-b border-(--border)"
-              placeholder="章节标题"
+              placeholder={t('editor.titlePlaceholder')}
               style={{ fontFamily: settings.editorFont }}
             />
             <PlainTextEditor

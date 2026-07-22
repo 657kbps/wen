@@ -25,8 +25,14 @@ export interface BookWithMeta extends LibraryBook {
   book: BookData
 }
 
+export type ColorMode = 'light' | 'dark' | 'system'
+export type ResolvedColorMode = 'light' | 'dark'
+export type Locale = 'zh-CN' | 'en'
+
 export interface AppSettings {
   themeColor: string
+  colorMode: ColorMode
+  locale: Locale
   uiFont: string
   uiFontSize: number
   editorFont: string

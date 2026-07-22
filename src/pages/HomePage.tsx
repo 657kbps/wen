@@ -2,10 +2,12 @@ import { useCallback, useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { InlineCreate } from '@/components/InlineCreate'
 import { PageShell } from '@/components/PageShell'
+import { useT } from '@/i18n/I18nProvider'
 import { api } from '@/lib/api'
 import type { LibraryBook } from '@/lib/types'
 
 export function HomePage() {
+  const t = useT()
   const navigate = useNavigate()
   const [books, setBooks] = useState<LibraryBook[]>([])
   const [loading, setLoading] = useState(true)
@@ -25,7 +27,7 @@ export function HomePage() {
 
   const handleCreate = async (name: string) => {
     setCreating(false)
-    const book = await api.books.create(name || '未命名')
+    const book = await api.books.create(name || t('common.untitled'))
     if (book) {
       await loadBooks()
       navigate(`/book/${book.id}`)
@@ -50,36 +52,41 @@ export function HomePage() {
       right={
         <>
           <button type="button" className="text-btn" onClick={() => navigate('/stats')}>
-            统计
+            {t('common.stats')}
           </button>
           <button type="button" className="text-btn" onClick={() => navigate('/settings')}>
-            设置
+            {t('common.settings')}
           </button>
           <button
             type="button"
             className="text-btn"
             onClick={() => setCreating(true)}
-            aria-label="新建书籍"
-            title="新建书籍"
+            aria-label={t('home.newBook')}
+            title={t('home.newBook')}
           >
-            新建
+            {t('common.create')}
           </button>
         </>
       }
     >
       {creating && (
         <InlineCreate
-          placeholder="书籍名称"
+          placeholder={t('home.bookNamePlaceholder')}
           onSubmit={handleCreate}
           onCancel={() => setCreating(false)}
         />
       )}
 
       {loading ? (
-        <p className="text-sm text-(--text-muted)">加载中…</p>
+        <p className="text-sm text-(--text-muted)">{t('common.loading')}</p>
       ) : books.length === 0 && !creating ? (
-        <button type="button" className="text-btn gap-1.5" title="新建书籍" onClick={() => setCreating(true)}>
-          + 新建书籍
+        <button
+          type="button"
+          className="text-btn gap-1.5"
+          title={t('home.newBook')}
+          onClick={() => setCreating(true)}
+        >
+          {t('home.newBookEmpty')}
         </button>
       ) : (
         <ul>

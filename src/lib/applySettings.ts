@@ -1,10 +1,18 @@
-import type { AppSettings } from './types'
+import type { AppSettings, ResolvedColorMode } from './types'
 import { themeFromColor } from './theme'
+
+export function resolveColorMode(colorMode: AppSettings['colorMode']): ResolvedColorMode {
+  if (colorMode === 'system') {
+    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+  }
+  return colorMode
+}
 
 /** Apply theme + typography CSS variables to :root. */
 export function applySettingsToDom(settings: AppSettings): void {
   const root = document.documentElement
-  const theme = themeFromColor(settings.themeColor)
+  const resolved = resolveColorMode(settings.colorMode)
+  const theme = themeFromColor(settings.themeColor, resolved)
 
   root.style.setProperty('--paper-from', theme.paperFrom)
   root.style.setProperty('--paper-to', theme.paperTo)
@@ -24,4 +32,6 @@ export function applySettingsToDom(settings: AppSettings): void {
   root.style.setProperty('--font-size', `${settings.editorFontSize}px`)
   root.style.setProperty('--line-height', String(settings.lineHeight))
   root.style.setProperty('--paragraph-spacing', `${settings.paragraphSpacing}em`)
+
+  root.style.colorScheme = resolved
 }

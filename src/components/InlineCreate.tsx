@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { useT } from '@/i18n/I18nProvider'
 
 type Props = {
   placeholder: string
@@ -7,6 +8,7 @@ type Props = {
 }
 
 export function InlineCreate({ placeholder, onSubmit, onCancel }: Props) {
+  const t = useT()
   const [value, setValue] = useState('')
   const inputRef = useRef<HTMLInputElement>(null)
 
@@ -33,10 +35,10 @@ export function InlineCreate({ placeholder, onSubmit, onCancel }: Props) {
         }}
       />
       <button type="button" className="text-btn" onClick={submit}>
-        确定
+        {t('common.confirm')}
       </button>
       <button type="button" className="text-btn" onClick={onCancel}>
-        取消
+        {t('common.cancel')}
       </button>
     </div>
   )

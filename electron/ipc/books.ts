@@ -2,6 +2,7 @@ import { BrowserWindow, ipcMain, dialog } from 'electron'
 import { mkdir, rm } from 'fs/promises'
 import { getLibraryPath, getBookJsonPath, getChaptersDir } from '../lib/paths'
 import { readJson, writeJson, pathExists } from '../lib/fs'
+import { t } from '../lib/i18n'
 import type { BookData, LibraryBook, LibraryData } from '../lib/types'
 
 function parentWindow(event: Electron.IpcMainInvokeEvent): BrowserWindow | null {
@@ -71,7 +72,7 @@ export function registerBooksIpc(): void {
   })
 
   ipcMain.handle('books:create', async (event, name: string) => {
-    const bookPath = await pickDirectory(event, '选择书籍保存位置')
+    const bookPath = await pickDirectory(event, t('native.chooseBookPath'))
     if (!bookPath) {
       return null
     }
@@ -81,7 +82,7 @@ export function registerBooksIpc(): void {
 
     const book: BookData = {
       id,
-      name: name.trim() || '未命名',
+      name: name.trim() || t('common.untitled'),
       createdAt: now,
       updatedAt: now,
       chapters: []
@@ -116,12 +117,12 @@ export function registerBooksIpc(): void {
   ipcMain.handle('books:updateMeta', async (_event, bookId: string, name: string) => {
     const library = await loadLibrary()
     const entry = findBook(library, bookId)
-    if (!entry) throw new Error('书籍不存在')
+    if (!entry) throw new Error(t('errors.bookNotFound'))
 
     const book = await loadBook(entry.path)
-    if (!book) throw new Error('书籍数据不存在')
+    if (!book) throw new Error(t('errors.bookDataNotFound'))
 
-    const trimmed = name.trim() || '未命名'
+    const trimmed = name.trim() || t('common.untitled')
     book.name = trimmed
     book.updatedAt = new Date().toISOString()
     await saveBook(entry.path, book)
@@ -134,11 +135,11 @@ export function registerBooksIpc(): void {
   ipcMain.handle('books:setPath', async (event, bookId: string, newPath?: string) => {
     const library = await loadLibrary()
     const entry = findBook(library, bookId)
-    if (!entry) throw new Error('书籍不存在')
+    if (!entry) throw new Error(t('errors.bookNotFound'))
 
     let targetPath = newPath
     if (!targetPath) {
-      const picked = await pickDirectory(event, '选择新的保存位置')
+      const picked = await pickDirectory(event, t('native.chooseNewPath'))
       if (!picked) {
         return entry
       }
@@ -151,7 +152,7 @@ export function registerBooksIpc(): void {
     const bookJsonAtTarget = getBookJsonPath(targetPath)
 
     if (await pathExists(bookJsonAtTarget) && targetPath !== oldPath) {
-      throw new Error('目标位置已存在书籍数据')
+      throw new Error(t('errors.targetExists'))
     }
 
     if (oldPath !== targetPath) {
@@ -188,7 +189,7 @@ export function registerBooksIpc(): void {
   ipcMain.handle('books:delete', async (_event, bookId: string) => {
     const library = await loadLibrary()
     const index = library.books.findIndex((b) => b.id === bookId)
-    if (index === -1) throw new Error('书籍不存在')
+    if (index === -1) throw new Error(t('errors.bookNotFound'))
 
     const [entry] = library.books.splice(index, 1)
     await saveLibrary(library)

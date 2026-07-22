@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react'
 import { LuCopy, LuMinus, LuSquare, LuX } from 'react-icons/lu'
+import { useT } from '@/i18n/I18nProvider'
 import { api } from '@/lib/api'
 
 export function TitleBar() {
+  const t = useT()
   const [isFullscreen, setIsFullscreen] = useState(false)
   const [isMaximized, setIsMaximized] = useState(false)
 
@@ -31,7 +33,7 @@ export function TitleBar() {
           type="button"
           className="titlebar-btn"
           onClick={() => void api.window.minimize()}
-          aria-label="最小化"
+          aria-label={t('titleBar.minimize')}
         >
           <LuMinus className="titlebar-icon" aria-hidden />
         </button>
@@ -39,7 +41,7 @@ export function TitleBar() {
           type="button"
           className="titlebar-btn"
           onClick={() => void api.window.toggleMaximize()}
-          aria-label={isMaximized ? '还原' : '最大化'}
+          aria-label={isMaximized ? t('titleBar.restore') : t('titleBar.maximize')}
         >
           {isMaximized ? (
             <LuCopy className="titlebar-icon titlebar-icon--resize" aria-hidden />
@@ -51,7 +53,7 @@ export function TitleBar() {
           type="button"
           className="titlebar-btn titlebar-btn--close"
           onClick={() => void api.window.close()}
-          aria-label="关闭"
+          aria-label={t('titleBar.close')}
         >
           <LuX className="titlebar-icon" aria-hidden />
         </button>

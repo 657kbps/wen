@@ -1,4 +1,5 @@
 import { useMemo } from 'react'
+import { useT } from '@/i18n/I18nProvider'
 
 interface HeatmapProps {
   days: Record<string, number>
@@ -25,6 +26,8 @@ function getLevel(count: number, max: number): number {
 }
 
 export function Heatmap({ days }: HeatmapProps) {
+  const t = useT()
+
   const { grid, maxCount } = useMemo(() => {
     const today = new Date()
     today.setHours(0, 0, 0, 0)
@@ -60,15 +63,19 @@ export function Heatmap({ days }: HeatmapProps) {
 
   return (
     <div className="overflow-x-auto">
-      <div className="inline-flex gap-[3px]">
+      <div className="inline-flex gap-0.75">
         {grid.map((week, wi) => (
-          <div key={wi} className="flex flex-col gap-[3px]">
+          <div key={wi} className="flex flex-col gap-0.75">
             {week.map((day) => (
               <div
                 key={day.date}
                 className="heatmap-cell"
                 data-level={getLevel(day.count, maxCount)}
-                title={`${day.date}：${day.count} 字`}
+                title={t('heatmap.dayTooltip', {
+                  date: day.date,
+                  count: day.count,
+                  formatted: day.count.toLocaleString()
+                })}
               />
             ))}
           </div>

@@ -1,5 +1,7 @@
 /** Generate a calm, reading-friendly palette from a seed accent color. */
 
+import type { ResolvedColorMode } from './types'
+
 interface ThemeVars {
   paperFrom: string
   paperTo: string
@@ -81,12 +83,35 @@ function hslToHex(h: number, s: number, l: number): string {
 }
 
 /**
- * Light paper UI for long reading: soft tinted background, near-black text,
+ * Paper UI for long reading: soft tinted background, near-black text,
  * muted accent derived from the seed hue (never pure #000 / neon).
  */
-export function themeFromColor(hex: string): ThemeVars {
+export function themeFromColor(hex: string, mode: ResolvedColorMode = 'light'): ThemeVars {
   const rgb = hexToRgb(hex) ?? { r: 92, g: 107, b: 90 }
   const { h } = rgbToHsl(rgb.r, rgb.g, rgb.b)
+
+  if (mode === 'dark') {
+    const accent = hslToHex(h, 0.32, 0.58)
+    const paperFrom = hslToHex(h, 0.14, 0.14)
+    const paperTo = hslToHex(h, 0.12, 0.11)
+    const textPrimary = hslToHex(h, 0.08, 0.88)
+    const textMuted = hslToHex(h, 0.06, 0.58)
+    const border = hslToHex(h, 0.1, 0.22)
+
+    return {
+      paperFrom,
+      paperTo,
+      textPrimary,
+      textMuted,
+      border,
+      accent,
+      heatmap0: hslToHex(h, 0.1, 0.2),
+      heatmap1: hslToHex(h, 0.22, 0.3),
+      heatmap2: hslToHex(h, 0.28, 0.4),
+      heatmap3: hslToHex(h, 0.32, 0.52),
+      heatmap4: hslToHex(h, 0.35, 0.65)
+    }
+  }
 
   const accent = hslToHex(h, 0.28, 0.42)
   const paperFrom = hslToHex(h, 0.12, 0.97)

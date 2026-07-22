@@ -2,9 +2,11 @@ import { useCallback, useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { ConfirmDialog } from '@/components/ConfirmDialog'
 import { PageShell } from '@/components/PageShell'
+import { useT } from '@/i18n/I18nProvider'
 import { api } from '@/lib/api'
 
 export function BookSettingsPage() {
+  const t = useT()
   const { bookId } = useParams<{ bookId: string }>()
   const navigate = useNavigate()
   const [name, setName] = useState('')
@@ -34,7 +36,7 @@ export function BookSettingsPage() {
     if (!bookId) return
     setSaving(true)
     try {
-      const trimmed = name.trim() || '未命名'
+      const trimmed = name.trim() || t('common.untitled')
       await api.books.updateMeta(bookId, trimmed)
       setName(trimmed)
       setSavedName(trimmed)
@@ -50,7 +52,7 @@ export function BookSettingsPage() {
       const updated = await api.books.setPath(bookId)
       setPath(updated.path)
     } catch (err) {
-      window.alert(err instanceof Error ? err.message : '路径更改失败')
+      window.alert(err instanceof Error ? err.message : t('bookSettings.pathChangeFailed'))
     } finally {
       setSaving(false)
     }
@@ -63,7 +65,7 @@ export function BookSettingsPage() {
       await api.books.delete(bookId)
       navigate('/')
     } catch (err) {
-      window.alert(err instanceof Error ? err.message : '删除失败')
+      window.alert(err instanceof Error ? err.message : t('bookSettings.deleteFailed'))
       setDeleting(false)
     }
   }
@@ -72,7 +74,7 @@ export function BookSettingsPage() {
 
   return (
     <PageShell
-      title="书籍设置"
+      title={t('bookSettings.title')}
       backTo={`/book/${bookId}`}
       right={
         <button
@@ -81,13 +83,13 @@ export function BookSettingsPage() {
           onClick={() => setConfirmOpen(true)}
           disabled={saving || deleting}
         >
-          删除书籍
+          {t('bookSettings.deleteBook')}
         </button>
       }
     >
       <div>
         <div className="setting-row">
-          <label htmlFor="bookName">名称</label>
+          <label htmlFor="bookName">{t('bookSettings.name')}</label>
           <input
             id="bookName"
             type="text"
@@ -99,7 +101,7 @@ export function BookSettingsPage() {
           />
         </div>
         <div className="setting-row">
-          <span>保存路径</span>
+          <span>{t('bookSettings.savePath')}</span>
           <div className="setting-control min-w-0 max-w-[75%] flex-1 justify-end">
             <span className="min-w-0 truncate text-sm text-(--text-muted)" title={path}>
               {path}
@@ -110,7 +112,7 @@ export function BookSettingsPage() {
               onClick={handleChangePath}
               disabled={saving}
             >
-              修改
+              {t('bookSettings.changePath')}
             </button>
           </div>
         </div>
@@ -118,12 +120,12 @@ export function BookSettingsPage() {
 
       {confirmOpen && (
         <ConfirmDialog
-          title="删除书籍"
-          description="删除后书籍及其全部章节将从本地移除，且不可恢复。"
+          title={t('bookSettings.deleteTitle')}
+          description={t('bookSettings.deleteDescription')}
           requireText={savedName}
           requireTextLabel={
             <>
-              请输入书籍名称以确认删除：
+              {t('bookSettings.confirmDeleteLabel')}
               <span className="confirm-dialog-require-name">「{savedName}」</span>
             </>
           }

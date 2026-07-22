@@ -3,10 +3,12 @@ import { useNavigate, useParams } from 'react-router-dom'
 import { ConfirmDialog } from '@/components/ConfirmDialog'
 import { InlineCreate } from '@/components/InlineCreate'
 import { PageShell } from '@/components/PageShell'
+import { useT } from '@/i18n/I18nProvider'
 import { api } from '@/lib/api'
 import type { ChapterMeta } from '@/lib/types'
 
 export function ChaptersPage() {
+  const t = useT()
   const { bookId } = useParams<{ bookId: string }>()
   const navigate = useNavigate()
   const [bookName, setBookName] = useState('')
@@ -36,7 +38,7 @@ export function ChaptersPage() {
   const handleCreate = async (title: string) => {
     if (!bookId) return
     setCreating(false)
-    const chapter = await api.chapters.create(bookId, title || '未命名')
+    const chapter = await api.chapters.create(bookId, title || t('common.untitled'))
     navigate(`/book/${bookId}/chapter/${chapter.id}`)
   }
 
@@ -61,40 +63,47 @@ export function ChaptersPage() {
       right={
         <>
           {!loading && (
-            <span className="text-sm text-(--text-muted)">共 {chapters.length} 章</span>
+            <span className="text-sm text-(--text-muted)">
+              {t('chapters.count', { count: chapters.length })}
+            </span>
           )}
           <button
             type="button"
             className="text-btn"
             onClick={() => navigate(`/book/${bookId}/settings`)}
           >
-            设置
+            {t('common.settings')}
           </button>
           <button
             type="button"
             className="text-btn"
             onClick={() => setCreating(true)}
-            aria-label="新建章节"
-            title="新建章节"
+            aria-label={t('chapters.newChapter')}
+            title={t('chapters.newChapter')}
           >
-            新建
+            {t('common.create')}
           </button>
         </>
       }
     >
       {creating && (
         <InlineCreate
-          placeholder="章节标题"
+          placeholder={t('chapters.titlePlaceholder')}
           onSubmit={handleCreate}
           onCancel={() => setCreating(false)}
         />
       )}
 
       {loading ? (
-        <p className="text-md text-(--text-muted)">加载中…</p>
+        <p className="text-md text-(--text-muted)">{t('common.loading')}</p>
       ) : chapters.length === 0 && !creating ? (
-        <button type="button" className="text-btn gap-1.5" title="新建章节" onClick={() => setCreating(true)}>
-          + 新建章节
+        <button
+          type="button"
+          className="text-btn gap-1.5"
+          title={t('chapters.newChapter')}
+          onClick={() => setCreating(true)}
+        >
+          {t('chapters.newChapterEmpty')}
         </button>
       ) : (
         <ul>
@@ -114,7 +123,7 @@ export function ChaptersPage() {
                   className="list-item-delete text-btn text-btn--danger"
                   onClick={() => setPendingDelete(chapter)}
                 >
-                  删除
+                  {t('common.delete')}
                 </button>
               </div>
             </li>
@@ -124,8 +133,8 @@ export function ChaptersPage() {
 
       {pendingDelete && (
         <ConfirmDialog
-          title="删除章节"
-          description={`确定删除「${pendingDelete.title}」？此操作不可恢复。`}
+          title={t('chapters.deleteTitle')}
+          description={t('chapters.deleteConfirm', { title: pendingDelete.title })}
           busy={deleting}
           onConfirm={handleConfirmDelete}
           onCancel={() => !deleting && setPendingDelete(null)}

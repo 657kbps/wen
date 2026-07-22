@@ -1,6 +1,7 @@
 import { ReactNode } from 'react'
 import { LuArrowLeft } from 'react-icons/lu'
 import { useNavigate } from 'react-router-dom'
+import { useT } from '@/i18n/I18nProvider'
 
 interface PageShellProps {
   title?: ReactNode
@@ -21,7 +22,9 @@ export function PageShell({
   fullHeight,
   flushHeaderBottom
 }: PageShellProps) {
+  const t = useT()
   const navigate = useNavigate()
+  const backAriaLabel = backLabel ?? t('common.back')
 
   return (
     <div
@@ -41,13 +44,13 @@ export function PageShell({
             {backTo && (title || backLabel) ? (
               <button
                 type="button"
-                className="page-back flex min-w-0 flex-1 items-center gap-3 text-left"
+                className="page-back inline-flex max-w-full min-w-0 items-center gap-3 text-left"
                 onClick={() => navigate(backTo)}
-                aria-label="返回"
+                aria-label={backAriaLabel}
               >
                 <LuArrowLeft className="icon-sm shrink-0" aria-hidden />
                 <span
-                  className="page-title flex min-w-0 flex-1 items-baseline gap-2"
+                  className="page-title min-w-0 truncate"
                   role="heading"
                   aria-level={1}
                 >
@@ -61,7 +64,7 @@ export function PageShell({
                     type="button"
                     className="page-back flex shrink-0 items-center"
                     onClick={() => navigate(backTo)}
-                    aria-label="返回"
+                    aria-label={backAriaLabel}
                   >
                     <LuArrowLeft className="icon-sm shrink-0" aria-hidden />
                   </button>

@@ -3,15 +3,16 @@ import { LuRotateCcw } from 'react-icons/lu'
 import { PageShell } from '@/components/PageShell'
 import { Select } from '@/components/Select'
 import { Slider } from '@/components/Slider'
+import { useI18n, useT } from '@/i18n/I18nProvider'
 import { api } from '@/lib/api'
-import { applySettingsToDom } from '@/lib/applySettings'
 import {
   cssFontToFamily,
   DEFAULT_EDITOR_FONT,
   DEFAULT_UI_FONT,
   familyToCss
 } from '@/lib/fonts'
-import type { AppSettings } from '@/lib/types'
+import { useSettings } from '@/lib/SettingsProvider'
+import type { AppSettings, ColorMode, Locale } from '@/lib/types'
 
 function buildFontOptions(
   families: string[],
@@ -31,40 +32,74 @@ function buildFontOptions(
   }))
 }
 
+const COLOR_MODE_OPTIONS: { value: ColorMode; labelKey: string }[] = [
+  { value: 'light', labelKey: 'appSettings.colorModeLight' },
+  { value: 'dark', labelKey: 'appSettings.colorModeDark' },
+  { value: 'system', labelKey: 'appSettings.colorModeSystem' }
+]
+
+const LOCALE_OPTIONS: { value: Locale; label: string }[] = [
+  { value: 'zh-CN', label: '中文' },
+  { value: 'en', label: 'English' }
+]
+
 export function AppSettingsPage() {
-  const [settings, setSettings] = useState<AppSettings | null>(null)
+  const t = useT()
+  const { setLocale } = useI18n()
+  const { settings, updateSettings } = useSettings()
   const [fontFamilies, setFontFamilies] = useState<string[]>([])
 
   useEffect(() => {
-    Promise.all([api.settings.get(), api.app.listFonts()]).then(([s, fonts]) => {
-      setSettings(s)
-      setFontFamilies(fonts)
-      applySettingsToDom(s)
-    })
+    api.app.listFonts().then(setFontFamilies)
   }, [])
 
   const update = async (patch: Partial<AppSettings>) => {
-    const next = await api.settings.set(patch)
-    setSettings(next)
-    applySettingsToDom(next)
+    await updateSettings(patch)
   }
 
+  const colorModeOptions = useMemo(
+    () =>
+      COLOR_MODE_OPTIONS.map((option) => ({
+        value: option.value,
+        label: t(option.labelKey)
+      })),
+    [t]
+  )
+
   const uiFontOptions = useMemo(
-    () => (settings ? buildFontOptions(fontFamilies, settings.uiFont, 'sans-serif') : []),
-    [fontFamilies, settings]
+    () => buildFontOptions(fontFamilies, settings.uiFont, 'sans-serif'),
+    [fontFamilies, settings.uiFont]
   )
   const editorFontOptions = useMemo(
-    () => (settings ? buildFontOptions(fontFamilies, settings.editorFont, 'serif') : []),
-    [fontFamilies, settings]
+    () => buildFontOptions(fontFamilies, settings.editorFont, 'serif'),
+    [fontFamilies, settings.editorFont]
   )
 
-  if (!settings) return null
-
   return (
-    <PageShell title="设置" backTo="/">
+    <PageShell title={t('appSettings.title')} backTo="/">
       <div>
         <div className="setting-row">
-          <label htmlFor="themeColor">主题颜色</label>
+          <label htmlFor="colorMode">{t('appSettings.appearance')}</label>
+          <Select
+            id="colorMode"
+            value={settings.colorMode}
+            options={colorModeOptions}
+            onChange={(colorMode) => update({ colorMode: colorMode as ColorMode })}
+          />
+        </div>
+
+        <div className="setting-row">
+          <label htmlFor="locale">{t('appSettings.language')}</label>
+          <Select
+            id="locale"
+            value={settings.locale}
+            options={LOCALE_OPTIONS}
+            onChange={(locale) => setLocale(locale as Locale)}
+          />
+        </div>
+
+        <div className="setting-row">
+          <label htmlFor="themeColor">{t('appSettings.themeColor')}</label>
           <div className="flex items-center gap-3">
             <input
               id="themeColor"
@@ -77,13 +112,13 @@ export function AppSettingsPage() {
         </div>
 
         <div className="setting-row">
-          <label htmlFor="uiFont">界面字体</label>
+          <label htmlFor="uiFont">{t('appSettings.uiFont')}</label>
           <div className="setting-font-control">
             <button
               type="button"
               className="setting-icon-btn"
-              aria-label="重置为默认"
-              title="重置为默认"
+              aria-label={t('common.resetDefault')}
+              title={t('common.resetDefault')}
               onClick={() => update({ uiFont: DEFAULT_UI_FONT })}
             >
               <LuRotateCcw aria-hidden />
@@ -102,7 +137,7 @@ export function AppSettingsPage() {
         </div>
 
         <div className="setting-row">
-          <label htmlFor="uiFontSize">界面字号</label>
+          <label htmlFor="uiFontSize">{t('appSettings.uiFontSize')}</label>
           <div className="setting-control">
             <Slider
               id="uiFontSize"
@@ -117,13 +152,13 @@ export function AppSettingsPage() {
         </div>
 
         <div className="setting-row">
-          <label htmlFor="editorFont">编辑字体</label>
+          <label htmlFor="editorFont">{t('appSettings.editorFont')}</label>
           <div className="setting-font-control">
             <button
               type="button"
               className="setting-icon-btn"
-              aria-label="重置为默认"
-              title="重置为默认"
+              aria-label={t('common.resetDefault')}
+              title={t('common.resetDefault')}
               onClick={() => update({ editorFont: DEFAULT_EDITOR_FONT })}
             >
               <LuRotateCcw aria-hidden />
@@ -142,7 +177,7 @@ export function AppSettingsPage() {
         </div>
 
         <div className="setting-row">
-          <label htmlFor="editorFontSize">编辑字号</label>
+          <label htmlFor="editorFontSize">{t('appSettings.editorFontSize')}</label>
           <div className="setting-control">
             <Slider
               id="editorFontSize"
@@ -157,7 +192,7 @@ export function AppSettingsPage() {
         </div>
 
         <div className="setting-row">
-          <label htmlFor="lineHeight">行距</label>
+          <label htmlFor="lineHeight">{t('appSettings.lineHeight')}</label>
           <div className="setting-control">
             <Slider
               id="lineHeight"
@@ -172,7 +207,7 @@ export function AppSettingsPage() {
         </div>
 
         <div className="setting-row">
-          <label htmlFor="paragraphSpacing">段距</label>
+          <label htmlFor="paragraphSpacing">{t('appSettings.paragraphSpacing')}</label>
           <div className="setting-control">
             <Slider
               id="paragraphSpacing"
