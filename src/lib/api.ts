@@ -22,8 +22,14 @@ export const api = {
   window: {
     isFullscreen: (): Promise<boolean> => getApi().window.isFullscreen(),
     toggleFullscreen: (): Promise<boolean> => getApi().window.toggleFullscreen(),
+    isMaximized: (): Promise<boolean> => getApi().window.isMaximized(),
+    toggleMaximize: (): Promise<boolean> => getApi().window.toggleMaximize(),
+    minimize: (): Promise<void> => getApi().window.minimize(),
+    close: (): Promise<void> => getApi().window.close(),
     onFullscreenChange: (callback: (isFullscreen: boolean) => void): (() => void) =>
-      getApi().window.onFullscreenChange(callback)
+      getApi().window.onFullscreenChange(callback),
+    onMaximizeChange: (callback: (isMaximized: boolean) => void): (() => void) =>
+      getApi().window.onMaximizeChange(callback)
   },
   books: {
     list: (): Promise<LibraryBook[]> => getApi().books.list(),

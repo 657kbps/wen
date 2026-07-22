@@ -78,7 +78,11 @@ export function PageShell({
               </>
             )}
           </div>
-          {right && <div className="flex h-(--page-header-content-height) shrink-0 items-center gap-4">{right}</div>}
+          {right && (
+            <div className="page-header-actions flex h-(--page-header-content-height) shrink-0 items-center gap-4">
+              {right}
+            </div>
+          )}
         </header>
         <main className={`flex-1 pb-6 ${fullHeight ? 'overflow-hidden' : ''}`}>{children}</main>
       </div>

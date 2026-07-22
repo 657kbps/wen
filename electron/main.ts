@@ -4,33 +4,22 @@ import { registerBooksIpc } from './ipc/books'
 import { registerChaptersIpc } from './ipc/chapters'
 import { registerSettingsIpc } from './ipc/settings'
 import { registerStatsIpc } from './ipc/stats'
-import { applyLinuxCursorEnv } from './lib/linuxDisplay'
 import { listSystemFonts } from './lib/fonts'
 
-if (process.platform === 'linux') {
-  // Electron 36+ defaults to GTK4 on GNOME; Fedora mixes GTK3/4 and aborts.
-  app.commandLine.appendSwitch('gtk-version', '3')
 
-  // Env var ELECTRON_OZONE_PLATFORM_HINT=auto (common on Fedora) overrides
-  // ozone-platform-hint switch — force both env + hard ozone-platform.
-  if (process.env.WAYLAND_DISPLAY || process.env.XDG_SESSION_TYPE === 'wayland') {
-    process.env.ELECTRON_OZONE_PLATFORM_HINT = 'x11'
-    app.commandLine.appendSwitch('ozone-platform-hint', 'x11')
-    app.commandLine.appendSwitch('ozone-platform', 'x11')
-    // X11 treats XCURSOR_SIZE as physical px; scale logical size for HiDPI.
-    applyLinuxCursorEnv()
-  }
-}
+
+let mainWindow: BrowserWindow | null = null
 
 function createWindow(): void {
-  const mainWindow = new BrowserWindow({
+  mainWindow = new BrowserWindow({
     width: 960,
     height: 720,
     minWidth: 640,
     minHeight: 480,
     show: false,
+    frame: false,
     title: 'Just Write It',
-    autoHideMenuBar: true,
+    backgroundColor: '#f7f8f6',
     webPreferences: {
       preload: join(__dirname, '../preload/index.js'),
       contextIsolation: true,
@@ -39,19 +28,37 @@ function createWindow(): void {
     }
   })
 
-  mainWindow.setMenuBarVisibility(false)
-
   mainWindow.on('enter-full-screen', () => {
-    mainWindow.webContents.send('window:fullscreen-changed', true)
+    mainWindow?.webContents.send('window:fullscreen-changed', true)
   })
 
   mainWindow.on('leave-full-screen', () => {
-    mainWindow.webContents.send('window:fullscreen-changed', false)
+    mainWindow?.webContents.send('window:fullscreen-changed', false)
+  })
+
+  mainWindow.on('maximize', () => {
+    mainWindow?.webContents.send('window:maximized-changed', true)
+  })
+
+  mainWindow.on('unmaximize', () => {
+    mainWindow?.webContents.send('window:maximized-changed', false)
   })
 
   mainWindow.on('ready-to-show', () => {
-    mainWindow.show()
+    mainWindow?.show()
   })
+
+  mainWindow.on('closed', () => {
+    mainWindow = null
+  })
+
+  if (process.env.NODE_ENV === 'development') {
+    mainWindow.webContents.on('before-input-event', (_, input) => {
+      if (input.key === 'F12' && input.type === 'keyDown' && mainWindow) {
+        mainWindow.webContents.openDevTools()
+      }
+    })
+  }
 
   mainWindow.webContents.setWindowOpenHandler((details) => {
     shell.openExternal(details.url)
@@ -65,21 +72,39 @@ function createWindow(): void {
   }
 }
 
+function focusedWindow(): BrowserWindow | null {
+  return BrowserWindow.getFocusedWindow() ?? mainWindow
+}
+
 app.whenReady().then(() => {
   Menu.setApplicationMenu(null)
 
   ipcMain.handle('app:getVersion', () => app.getVersion())
   ipcMain.handle('app:listFonts', () => listSystemFonts())
-  ipcMain.handle('window:isFullscreen', () => {
-    const win = BrowserWindow.getFocusedWindow()
-    return win?.isFullScreen() ?? false
-  })
+  ipcMain.handle('window:isFullscreen', () => focusedWindow()?.isFullScreen() ?? false)
   ipcMain.handle('window:toggleFullscreen', () => {
-    const win = BrowserWindow.getFocusedWindow()
+    const win = focusedWindow()
     if (!win) return false
     const next = !win.isFullScreen()
     win.setFullScreen(next)
     return next
+  })
+  ipcMain.handle('window:isMaximized', () => focusedWindow()?.isMaximized() ?? false)
+  ipcMain.handle('window:toggleMaximize', () => {
+    const win = focusedWindow()
+    if (!win) return false
+    if (win.isMaximized()) {
+      win.unmaximize()
+      return false
+    }
+    win.maximize()
+    return true
+  })
+  ipcMain.handle('window:minimize', () => {
+    focusedWindow()?.minimize()
+  })
+  ipcMain.handle('window:close', () => {
+    focusedWindow()?.close()
   })
 
   registerBooksIpc()

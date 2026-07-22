@@ -8,10 +8,19 @@ const api = {
   window: {
     isFullscreen: () => ipcRenderer.invoke('window:isFullscreen') as Promise<boolean>,
     toggleFullscreen: () => ipcRenderer.invoke('window:toggleFullscreen') as Promise<boolean>,
+    isMaximized: () => ipcRenderer.invoke('window:isMaximized') as Promise<boolean>,
+    toggleMaximize: () => ipcRenderer.invoke('window:toggleMaximize') as Promise<boolean>,
+    minimize: () => ipcRenderer.invoke('window:minimize') as Promise<void>,
+    close: () => ipcRenderer.invoke('window:close') as Promise<void>,
     onFullscreenChange: (callback: (isFullscreen: boolean) => void) => {
       const listener = (_event: Electron.IpcRendererEvent, isFullscreen: boolean) => callback(isFullscreen)
       ipcRenderer.on('window:fullscreen-changed', listener)
       return () => ipcRenderer.removeListener('window:fullscreen-changed', listener)
+    },
+    onMaximizeChange: (callback: (isMaximized: boolean) => void) => {
+      const listener = (_event: Electron.IpcRendererEvent, isMaximized: boolean) => callback(isMaximized)
+      ipcRenderer.on('window:maximized-changed', listener)
+      return () => ipcRenderer.removeListener('window:maximized-changed', listener)
     }
   },
   books: {

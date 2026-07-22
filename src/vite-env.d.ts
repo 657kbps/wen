@@ -8,7 +8,12 @@ export interface Api {
   window: {
     isFullscreen: () => Promise<boolean>
     toggleFullscreen: () => Promise<boolean>
+    isMaximized: () => Promise<boolean>
+    toggleMaximize: () => Promise<boolean>
+    minimize: () => Promise<void>
+    close: () => Promise<void>
     onFullscreenChange: (callback: (isFullscreen: boolean) => void) => () => void
+    onMaximizeChange: (callback: (isMaximized: boolean) => void) => () => void
   }
   books: {
     list: () => Promise<import('./types').LibraryBook[]>

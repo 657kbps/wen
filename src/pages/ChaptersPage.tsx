@@ -63,7 +63,7 @@ export function ChaptersPage() {
             aria-label="新建章节"
             title="新建章节"
           >
-            <LuPlus className="icon-md" aria-hidden />
+            <LuPlus className="icon-sm" aria-hidden />
           </button>
         </>
       }
@@ -79,7 +79,7 @@ export function ChaptersPage() {
       {loading ? (
         <p className="text-sm text-(--text-muted)">加载中…</p>
       ) : chapters.length === 0 && !creating ? (
-        <button type="button" className="text-btn inline-flex items-center gap-1.5" onClick={() => setCreating(true)}>
+        <button type="button" className="text-btn gap-1.5" onClick={() => setCreating(true)}>
           <LuPlus className="icon-sm" aria-hidden />
           新建章节
         </button>

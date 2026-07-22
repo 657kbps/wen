@@ -21,6 +21,7 @@
   --setting-control-height: 28px;
   --page-header-padding-y: 16px;
   --page-header-content-height: 32px;
+  --titlebar-height: 36px;
   --editor-chapter-title-gap: 16px;
 }
 
@@ -97,9 +98,66 @@ input[type='color'] {
   padding-bottom: var(--page-header-padding-y);
 }
 
+.titlebar {
+  box-sizing: border-box;
+  display: flex;
+  height: var(--titlebar-height);
+  flex-shrink: 0;
+  align-items: stretch;
+  background: var(--paper-from);
+  -webkit-app-region: drag;
+  app-region: drag;
+}
+
+.titlebar-drag {
+  flex: 1;
+  min-width: 0;
+}
+
+.titlebar-controls {
+  display: flex;
+  flex-shrink: 0;
+  -webkit-app-region: no-drag;
+  app-region: no-drag;
+}
+
+.titlebar-btn {
+  display: inline-flex;
+  width: 44px;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-muted);
+  transition: color 0.15s, background-color 0.15s;
+}
+
+.titlebar-btn:hover {
+  color: var(--text-primary);
+  background: color-mix(in srgb, var(--text-muted) 10%, transparent);
+}
+
+.titlebar-btn--close:hover {
+  color: #fff;
+  background: #c42b1c;
+}
+
+.titlebar-icon {
+  width: 1rem;
+  height: 1rem;
+  flex-shrink: 0;
+}
+
+.titlebar-icon--resize {
+  width: 0.8125rem;
+  height: 0.8125rem;
+}
+
 .page-header--flush-bottom {
   min-height: calc(var(--page-header-padding-y) + var(--page-header-content-height));
   padding-bottom: 0;
+}
+
+.page-header-actions > span {
+  line-height: 1;
 }
 
 .page-back {
@@ -177,27 +235,31 @@ input[type='color'] {
 }
 
 .icon-btn {
-  padding: 8px;
-  color: var(--text-muted);
-  transition: color 0.15s;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  width: var(--page-header-content-height);
+  height: var(--page-header-content-height);
+  color: var(--text-muted);
+  transition: color 0.15s;
 }
 
 .icon-sm {
+  display: block;
   width: 1rem;
   height: 1rem;
   flex-shrink: 0;
 }
 
 .icon-md {
+  display: block;
   width: 1.125rem;
   height: 1.125rem;
   flex-shrink: 0;
 }
 
 .icon-lg {
+  display: block;
   width: 1.35rem;
   height: 1.35rem;
   flex-shrink: 0;

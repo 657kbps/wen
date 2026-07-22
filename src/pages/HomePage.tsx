@@ -63,7 +63,7 @@ export function HomePage() {
             aria-label="新建书籍"
             title="新建书籍"
           >
-            <LuPlus className="icon-md" aria-hidden />
+            <LuPlus className="icon-sm" aria-hidden />
           </button>
         </>
       }
@@ -79,7 +79,7 @@ export function HomePage() {
       {loading ? (
         <p className="text-sm text-(--text-muted)">加载中…</p>
       ) : books.length === 0 && !creating ? (
-        <button type="button" className="text-btn inline-flex items-center gap-1.5" onClick={() => setCreating(true)}>
+        <button type="button" className="text-btn gap-1.5" onClick={() => setCreating(true)}>
           <LuPlus className="icon-sm" aria-hidden />
           新建书籍
         </button>
