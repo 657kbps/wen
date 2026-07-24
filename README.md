@@ -53,9 +53,17 @@ pnpm build
 # 本地预览编译结果
 pnpm preview
 
-# 打包 Linux RPM（输出至 release/）
-pnpm dist:rpm
+# 打包（输出至 release/，均含 x64 与 arm64）
+pnpm dist:win       # Windows NSIS 安装包
+pnpm dist:mac       # macOS DMG（需在 macOS 上构建）
+pnpm dist:deb       # Debian 包
+pnpm dist:flatpak   # Flatpak 包（需安装 flatpak / flatpak-builder）
+pnpm dist:rpm       # RPM 包
 ```
+
+推送 `v*` 标签（如 `v1.0.0`）会自动触发 GitHub Actions 构建并发布 Release；也可在 Actions 页手动运行 **Release** workflow 仅上传构建产物。
+
+发布安装包：[GitHub Releases](https://github.com/657kbps/just-write-it/releases)
 
 ## 数据存储
 
@@ -100,4 +108,4 @@ just-write-it/
 
 ## 许可证
 
-MIT
+[MIT](./LICENSE)

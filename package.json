@@ -13,8 +13,11 @@
     "build": "electron-vite build",
     "preview": "electron-vite preview",
     "postinstall": "node node_modules/electron/install.js",
-    "dist": "electron-builder --linux",
-    "dist:rpm": "electron-builder --linux rpm"
+    "dist:win": "electron-builder --win --x64 --arm64",
+    "dist:mac": "electron-builder --mac dmg --x64 --arm64",
+    "dist:deb": "electron-builder --linux deb --x64 --arm64",
+    "dist:flatpak": "electron-builder --linux flatpak --x64 --arm64",
+    "dist:rpm": "electron-builder --linux rpm --x64 --arm64"
   },
   "dependencies": {
     "@tiptap/core": "^3.28.0",
@@ -44,6 +47,7 @@
   "build": {
     "appId": "com.justwriteit.app",
     "productName": "Just Write It",
+    "artifactName": "${productName}-${version}-${os}-${arch}.${ext}",
     "directories": {
       "output": "release"
     },
@@ -51,21 +55,69 @@
       "out/**/*"
     ],
     "icon": "build/icon.png",
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        }
+      ]
+    },
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        }
+      ],
+      "category": "public.app-category.productivity"
+    },
     "linux": {
       "executableName": "just-write-it",
       "syncDesktopName": true,
       "icon": "build/icons",
       "target": [
         {
+          "target": "deb",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        },
+        {
           "target": "rpm",
           "arch": [
-            "x64"
+            "x64",
+            "arm64"
+          ]
+        },
+        {
+          "target": "flatpak",
+          "arch": [
+            "x64",
+            "arm64"
           ]
         }
       ],
       "category": "Office",
       "maintainer": "Just Write It",
       "vendor": "Just Write It"
+    },
+    "flatpak": {
+      "finishArgs": [
+        "--share=ipc",
+        "--socket=x11",
+        "--socket=wayland",
+        "--device=dri",
+        "--filesystem=home",
+        "--talk-name=org.freedesktop.Notifications"
+      ]
     }
   }
 }
