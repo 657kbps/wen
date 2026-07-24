@@ -53,9 +53,17 @@ pnpm build
 # Preview the build locally
 pnpm preview
 
-# Package Linux RPM (output to release/)
-pnpm dist:rpm
+# Package (output to release/, x64 and arm64)
+pnpm dist:win       # Windows NSIS installer
+pnpm dist:mac       # macOS DMG (build on macOS)
+pnpm dist:deb       # Debian package
+pnpm dist:flatpak   # Flatpak bundle (requires flatpak / flatpak-builder)
+pnpm dist:rpm       # RPM package
 ```
+
+Pushing a `v*` tag (e.g. `v1.0.0`) triggers a GitHub Actions build and GitHub Release. You can also run the **Release** workflow manually from the Actions tab to upload build artifacts only.
+
+Downloads: [GitHub Releases](https://github.com/657kbps/just-write-it/releases)
 
 ## Data Storage
 
@@ -100,4 +108,4 @@ just-write-it/
 
 ## License
 
-MIT
+[MIT](./LICENSE)
