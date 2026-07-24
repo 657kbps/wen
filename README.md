@@ -1,6 +1,14 @@
+<div align="center">
+
 # Just Write It
 
+中文 | [English](./README.en.md)
+
+<img src="./docs/screenshot.png" alt="Just Write It screenshot" width="720" />
+
 极简写作桌面应用。专注于写作本身，没有多余干扰。
+
+</div>
 
 ## 功能
 
@@ -13,11 +21,13 @@
 
 ## 技术栈
 
-- [Electron](https://www.electronjs.org/) 36
-- [React](https://react.dev/) 19 + [React Router](https://reactrouter.com/)
-- [TypeScript](https://www.typescriptlang.org/)
-- [Vite](https://vite.dev/) + [electron-vite](https://electron-vite.org/)
+- [Electron](https://www.electronjs.org/) 43
+- [React](https://react.dev/) 19 + [React Router](https://reactrouter.com/) 7
+- [TipTap](https://tiptap.dev/) 3（基于 ProseMirror 的富文本编辑器）
+- [TypeScript](https://www.typescriptlang.org/) 5
+- [Vite](https://vite.dev/) 7 + [electron-vite](https://electron-vite.org/) 5
 - [Tailwind CSS](https://tailwindcss.com/) 4
+- [electron-builder](https://www.electron.build/) 26
 
 ## 环境要求
 
