@@ -12,10 +12,10 @@ let mainWindow: BrowserWindow | null = null
 
 function createWindow(): void {
   mainWindow = new BrowserWindow({
-    width: 960,
+    width: 720,
     height: 720,
     minWidth: 640,
-    minHeight: 480,
+    minHeight: 720,
     show: false,
     frame: false,
     title: 'Just Write It',
