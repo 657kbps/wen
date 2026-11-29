@@ -1,4 +1,7 @@
 export const en = {
+  brand: {
+    name: 'Wen'
+  },
   common: {
     loading: 'Loading…',
     create: 'Create',

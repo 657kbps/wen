@@ -1,4 +1,5 @@
 import { app, BrowserWindow, Menu, shell, ipcMain } from 'electron'
+import { copyFileSync, existsSync, mkdirSync } from 'fs'
 import { join } from 'path'
 import { registerBooksIpc } from './ipc/books'
 import { registerChaptersIpc } from './ipc/chapters'
@@ -10,6 +11,27 @@ import { listSystemFonts } from './lib/fonts'
 
 let mainWindow: BrowserWindow | null = null
 
+const LEGACY_USER_DATA_DIR = 'just-write-it'
+const USER_DATA_FILES = ['library.json', 'settings.json', 'stats.json']
+
+function migrateLegacyUserData(): void {
+  const userDataDir = app.getPath('userData')
+  const legacyDir = join(app.getPath('appData'), LEGACY_USER_DATA_DIR)
+  if (userDataDir === legacyDir) return
+
+  for (const name of USER_DATA_FILES) {
+    const target = join(userDataDir, name)
+    const source = join(legacyDir, name)
+    if (existsSync(target) || !existsSync(source)) continue
+    try {
+      mkdirSync(userDataDir, { recursive: true })
+      copyFileSync(source, target)
+    } catch (error) {
+      console.warn(`Failed to migrate ${name} from ${legacyDir}`, error)
+    }
+  }
+}
+
 function createWindow(): void {
   mainWindow = new BrowserWindow({
     width: 720,
@@ -18,7 +40,7 @@ function createWindow(): void {
     minHeight: 720,
     show: false,
     frame: false,
-    title: 'Just Write It',
+    title: 'Wen',
     icon: join(__dirname, '../../build/icons/512x512.png'),
     backgroundColor: '#f7f8f6',
     webPreferences: {
@@ -78,6 +100,8 @@ function focusedWindow(): BrowserWindow | null {
 }
 
 app.whenReady().then(() => {
+  migrateLegacyUserData()
+
   Menu.setApplicationMenu(null)
 
   ipcMain.handle('app:getVersion', () => app.getVersion())

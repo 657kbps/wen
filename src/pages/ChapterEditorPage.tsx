@@ -63,13 +63,13 @@ export function ChapterEditorPage() {
     applySettingsToDom(appSettings)
     setLoading(false)
 
-    document.title = `${chapter.title} — Just Write It`
-  }, [bookId, chapterId, navigate])
+    document.title = `${chapter.title} — ${t('brand.name')}`
+  }, [bookId, chapterId, navigate, t])
 
   useEffect(() => {
     load()
     return () => {
-      document.title = 'Just Write It'
+      document.title = t('brand.name')
     }
   }, [load])
 
@@ -175,7 +175,7 @@ export function ChapterEditorPage() {
     const trimmed = title.trim() || t('common.untitledChapter')
     if (trimmed !== title) setTitle(trimmed)
     await api.chapters.rename(bookId, chapterId, trimmed)
-    document.title = `${trimmed} — Just Write It`
+    document.title = `${trimmed} — ${t('brand.name')}`
   }
 
   if (!bookId || !chapterId || loading || !settings) return null

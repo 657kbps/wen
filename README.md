@@ -1,111 +1,112 @@
 <div align="center">
 
-# Just Write It
+# Wen
 
-中文 | [English](./README.en.md)
+[中文](./README.zh-CN.md) | English
 
-<img src="./docs/screenshot.png" alt="Just Write It screenshot" width="720" />
+<img src="./docs/screenshot.png" alt="Wen screenshot" width="720" />
 
-极简写作桌面应用。专注于写作本身，没有多余干扰。
+A minimalist writing desktop app. Focus on writing — nothing else.
 
 </div>
 
-## 功能
+## Features
 
-- **书籍与章节管理** — 创建多本书籍，每本书包含多个章节，章节内容以 Markdown 文件保存
-- **自动保存** — 编辑时 500ms 防抖自动保存，无需手动操作
-- **字数统计** — 实时显示当前章节字数；全局统计总字数、输入总字数及近一年写作热力图
-- **个性化设置** — 主题颜色、界面/编辑字体与字号、行距、段距均可调节
-- **全屏写作** — 支持 F11 或按钮切换全屏，沉浸式写作
-- **本地存储** — 书籍数据保存在你选择的目录，应用配置与统计保存在用户数据目录
+- **Books & chapters** — Create multiple books, each with multiple chapters saved as Markdown files
+- **Auto-save** — Debounced auto-save (500ms) while editing; no manual save needed
+- **Word count** — Live count for the current chapter; global totals for words written, input characters, and a writing heatmap for the past year
+- **Personalization** — Theme color, UI/editor fonts and sizes, line height, and paragraph spacing are all adjustable
+- **Language** — Follow your system language (falls back to English) or pick Chinese/English
+- **Fullscreen writing** — Toggle fullscreen with F11 or a button for distraction-free writing
+- **Local storage** — Book data lives in a directory you choose; app settings and stats live in the user data directory
 
-## 技术栈
+## Tech Stack
 
 - [Electron](https://www.electronjs.org/) 43
 - [React](https://react.dev/) 19 + [React Router](https://reactrouter.com/) 7
-- [TipTap](https://tiptap.dev/) 3（基于 ProseMirror 的富文本编辑器）
+- [TipTap](https://tiptap.dev/) 3 (ProseMirror-based rich text editor)
 - [TypeScript](https://www.typescriptlang.org/) 5
 - [Vite](https://vite.dev/) 7 + [electron-vite](https://electron-vite.org/) 5
 - [Tailwind CSS](https://tailwindcss.com/) 4
 - [electron-builder](https://www.electron.build/) 26
 
-## 环境要求
+## Requirements
 
 - Node.js 18+
-- pnpm（推荐）
+- pnpm (recommended)
 
-## 开发
+## Development
 
 ```bash
-# 安装依赖
+# Install dependencies
 pnpm install
 
-# 启动开发模式
+# Start development mode
 pnpm dev
 ```
 
-## 构建与打包
+## Build & Package
 
 ```bash
-# 编译
+# Compile
 pnpm build
 
-# 本地预览编译结果
+# Preview the build locally
 pnpm preview
 
-# 打包（输出至 release/，均含 x64 与 arm64）
-pnpm dist:win       # Windows NSIS 安装包
-pnpm dist:mac       # macOS DMG（需在 macOS 上构建）
-pnpm dist:deb       # Debian 包
-pnpm dist:flatpak   # Flatpak 包（需安装 flatpak / flatpak-builder）
-pnpm dist:rpm       # RPM 包
+# Package (output to release/, x64 and arm64)
+pnpm dist:win       # Windows NSIS installer
+pnpm dist:mac       # macOS DMG (build on macOS)
+pnpm dist:deb       # Debian package
+pnpm dist:flatpak   # Flatpak bundle (requires flatpak / flatpak-builder)
+pnpm dist:rpm       # RPM package
 ```
 
-推送 `v*` 标签（如 `v1.0.0`）会自动触发 GitHub Actions 构建并发布 Release；也可在 Actions 页手动运行 **Release** workflow 仅上传构建产物。
+Pushing a `v*` tag (e.g. `v1.0.0`) triggers a GitHub Actions build and GitHub Release. You can also run the **Release** workflow manually from the Actions tab to upload build artifacts only.
 
-发布安装包：[GitHub Releases](https://github.com/657kbps/just-write-it/releases)
+Downloads: [GitHub Releases](https://github.com/657kbps/wen/releases)
 
-## 数据存储
+## Data Storage
 
-### 书籍数据
+### Book data
 
-每本书对应一个目录，由用户在创建时选择保存位置：
+Each book is a directory chosen by the user when creating it:
 
 ```
-<书籍目录>/
-├── book.json          # 书籍元数据与章节列表
+<book-directory>/
+├── book.json          # Book metadata and chapter list
 └── chapters/
-    ├── <章节ID>.md    # 章节正文（Markdown）
+    ├── <chapter-id>.md  # Chapter content (Markdown)
     └── ...
 ```
 
-### 应用数据
+### App data
 
-保存在 Electron 用户数据目录（`app.getPath('userData')`）：
+Stored in the Electron user data directory (`app.getPath('userData')`):
 
-| 文件 | 说明 |
-|------|------|
-| `library.json` | 书籍库索引（名称、路径、最近打开时间） |
-| `settings.json` | 应用设置 |
-| `stats.json` | 写作统计（输入总字数、每日字数） |
+| File | Description |
+|------|-------------|
+| `library.json` | Library index (name, path, last opened) |
+| `settings.json` | App settings |
+| `stats.json` | Writing stats (total input characters, daily word counts) |
 
-## 项目结构
+## Project Structure
 
 ```
-just-write-it/
-├── electron/           # Electron 主进程
-│   ├── main.ts         # 应用入口
-│   ├── preload.ts      # 预加载脚本（IPC 桥接）
-│   ├── ipc/            # IPC 处理器（书籍、章节、设置、统计）
-│   └── lib/            # 主进程工具库
-├── src/                # 渲染进程（React）
-│   ├── pages/          # 页面组件
-│   ├── components/     # 通用组件
-│   └── lib/            # 前端工具与 API 封装
-├── build/              # 应用图标等资源
-└── index.html          # 渲染进程入口
+wen/
+├── electron/           # Electron main process
+│   ├── main.ts         # App entry
+│   ├── preload.ts      # Preload script (IPC bridge)
+│   ├── ipc/            # IPC handlers (books, chapters, settings, stats)
+│   └── lib/            # Main-process utilities
+├── src/                # Renderer process (React)
+│   ├── pages/          # Page components
+│   ├── components/     # Shared components
+│   └── lib/            # Frontend utilities and API wrappers
+├── build/              # App icons and assets
+└── index.html          # Renderer entry
 ```
 
-## 许可证
+## License
 
 [MIT](./LICENSE)

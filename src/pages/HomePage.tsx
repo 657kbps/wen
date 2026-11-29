@@ -25,6 +25,10 @@ export function HomePage() {
     api.app.getVersion().then(setVersion)
   }, [loadBooks])
 
+  useEffect(() => {
+    document.title = t('brand.name')
+  }, [t])
+
   const handleCreate = async (name: string) => {
     setCreating(false)
     const book = await api.books.create(name || t('common.untitled'))
@@ -43,7 +47,7 @@ export function HomePage() {
     <PageShell
       title={
         <>
-          <span>Just Write It</span>
+          <span>{t('brand.name')}</span>
           {version && (
             <span className="text-xs font-normal text-(--text-muted)">v{version}</span>
           )}

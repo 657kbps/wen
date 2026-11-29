@@ -1,4 +1,7 @@
 export const zhCN = {
+  brand: {
+    name: '文'
+  },
   common: {
     loading: '加载中…',
     create: '新建',
