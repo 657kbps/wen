@@ -481,7 +481,7 @@ input[type='color'] {
 }
 
 .setting-row:last-child {
-  border-bottom: none;
+  border-bottom-color: transparent;
 }
 
 .setting-row label {
@@ -490,6 +490,7 @@ input[type='color'] {
 
 .setting-control {
   display: flex;
+  min-height: var(--setting-control-height);
   align-items: center;
   gap: 10px;
 }
