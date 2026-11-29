@@ -1,0 +1,13 @@
+import { useEffect, useState } from 'react'
+
+/** Returns `value` once it has stopped changing for `delay` ms. */
+export function useSettledValue<T>(value: T, delay = 200): T {
+  const [settled, setSettled] = useState(value)
+
+  useEffect(() => {
+    const timer = setTimeout(() => setSettled(value), delay)
+    return () => clearTimeout(timer)
+  }, [value, delay])
+
+  return settled
+}

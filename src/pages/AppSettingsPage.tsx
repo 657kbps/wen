@@ -7,6 +7,7 @@ import { useI18n, useT } from '@/i18n/I18nProvider'
 import { api } from '@/lib/api'
 import { cssFontToFamily, familyToCss, SYSTEM_UI_FONT_FAMILY } from '@/lib/fonts'
 import { useSettings } from '@/lib/SettingsProvider'
+import { useSettledValue } from '@/lib/useSettledValue'
 import { DEFAULT_SETTINGS, type AppSettings, type ColorMode, type LocaleSetting } from '@/lib/types'
 
 function buildFontOptions(
@@ -59,6 +60,10 @@ export function AppSettingsPage() {
   const { setLocale } = useI18n()
   const { settings, updateSettings } = useSettings()
   const [fontFamilies, setFontFamilies] = useState<string[]>([])
+  const settledUiFontSize = useSettledValue(settings.uiFontSize)
+  const settledEditorFontSize = useSettledValue(settings.editorFontSize)
+  const settledLineHeight = useSettledValue(settings.lineHeight)
+  const settledParagraphSpacing = useSettledValue(settings.paragraphSpacing)
 
   useEffect(() => {
     api.app.listFonts().then(setFontFamilies)
@@ -185,7 +190,7 @@ export function AppSettingsPage() {
           <label htmlFor="uiFontSize">{t('appSettings.uiFontSize')}</label>
           <div className="setting-control">
             <ResetDefaultButton
-              show={settings.uiFontSize !== DEFAULT_SETTINGS.uiFontSize}
+              show={settledUiFontSize !== DEFAULT_SETTINGS.uiFontSize}
               onClick={() => update({ uiFontSize: DEFAULT_SETTINGS.uiFontSize })}
             />
             <Slider
@@ -224,7 +229,7 @@ export function AppSettingsPage() {
           <label htmlFor="editorFontSize">{t('appSettings.editorFontSize')}</label>
           <div className="setting-control">
             <ResetDefaultButton
-              show={settings.editorFontSize !== DEFAULT_SETTINGS.editorFontSize}
+              show={settledEditorFontSize !== DEFAULT_SETTINGS.editorFontSize}
               onClick={() => update({ editorFontSize: DEFAULT_SETTINGS.editorFontSize })}
             />
             <Slider
@@ -243,7 +248,7 @@ export function AppSettingsPage() {
           <label htmlFor="lineHeight">{t('appSettings.lineHeight')}</label>
           <div className="setting-control">
             <ResetDefaultButton
-              show={settings.lineHeight !== DEFAULT_SETTINGS.lineHeight}
+              show={settledLineHeight !== DEFAULT_SETTINGS.lineHeight}
               onClick={() => update({ lineHeight: DEFAULT_SETTINGS.lineHeight })}
             />
             <Slider
@@ -262,7 +267,7 @@ export function AppSettingsPage() {
           <label htmlFor="paragraphSpacing">{t('appSettings.paragraphSpacing')}</label>
           <div className="setting-control">
             <ResetDefaultButton
-              show={settings.paragraphSpacing !== DEFAULT_SETTINGS.paragraphSpacing}
+              show={settledParagraphSpacing !== DEFAULT_SETTINGS.paragraphSpacing}
               onClick={() => update({ paragraphSpacing: DEFAULT_SETTINGS.paragraphSpacing })}
             />
             <Slider
