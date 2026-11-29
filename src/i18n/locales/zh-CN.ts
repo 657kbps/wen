@@ -59,7 +59,7 @@ export const zhCN = {
     appearance: '外观',
     colorModeLight: '浅色',
     colorModeDark: '深色',
-    colorModeSystem: '跟随系统',
+    followSystem: '跟随系统',
     language: '语言',
     themeColor: '主题颜色',
     uiFont: '界面字体',

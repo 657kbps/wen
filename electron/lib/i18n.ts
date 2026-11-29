@@ -1,4 +1,5 @@
-import type { Locale } from './types'
+import { app } from 'electron'
+import type { Locale, LocaleSetting } from './types'
 
 type TranslationValues = Record<string, string | number>
 
@@ -37,10 +38,18 @@ const messages = {
   }
 } as const
 
-let currentLocale: Locale = 'zh-CN'
+let currentLocale: Locale = 'en'
 
-export function refreshLocale(locale: Locale): void {
-  currentLocale = locale
+export function getSystemLocale(): Locale {
+  return app.getLocale().toLowerCase().startsWith('zh') ? 'zh-CN' : 'en'
+}
+
+export function resolveLocale(setting: LocaleSetting): Locale {
+  return setting === 'system' ? getSystemLocale() : setting
+}
+
+export function refreshLocale(locale: LocaleSetting): void {
+  currentLocale = resolveLocale(locale)
 }
 
 export function getLocale(): Locale {

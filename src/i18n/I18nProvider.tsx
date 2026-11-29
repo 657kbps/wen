@@ -1,18 +1,18 @@
 import { createContext, useContext, useMemo, type ReactNode } from 'react'
-import type { Locale } from '@/lib/types'
+import type { Locale, LocaleSetting } from '@/lib/types'
 import { createT, setRuntimeLocale, type TFunction } from './index'
 
 type I18nContextValue = {
   locale: Locale
   t: TFunction
-  setLocale: (locale: Locale) => Promise<void>
+  setLocale: (locale: LocaleSetting) => Promise<void>
 }
 
 const I18nContext = createContext<I18nContextValue | null>(null)
 
 type Props = {
   locale: Locale
-  onLocaleChange: (locale: Locale) => Promise<void>
+  onLocaleChange: (locale: LocaleSetting) => Promise<void>
   children: ReactNode
 }
 
@@ -22,9 +22,8 @@ export function I18nProvider({ locale, onLocaleChange, children }: Props) {
     return createT(locale)
   }, [locale])
 
-  const setLocale = async (next: Locale) => {
+  const setLocale = async (next: LocaleSetting) => {
     await onLocaleChange(next)
-    document.documentElement.lang = next === 'en' ? 'en' : 'zh-CN'
   }
 
   const value = useMemo(

@@ -6,6 +6,7 @@ import { registerChaptersIpc } from './ipc/chapters'
 import { registerSettingsIpc } from './ipc/settings'
 import { registerStatsIpc } from './ipc/stats'
 import { listSystemFonts } from './lib/fonts'
+import { getSystemLocale } from './lib/i18n'
 
 
 
@@ -105,6 +106,7 @@ app.whenReady().then(() => {
   Menu.setApplicationMenu(null)
 
   ipcMain.handle('app:getVersion', () => app.getVersion())
+  ipcMain.handle('app:getSystemLocale', () => getSystemLocale())
   ipcMain.handle('app:listFonts', () => listSystemFonts())
   ipcMain.handle('window:isFullscreen', () => focusedWindow()?.isFullScreen() ?? false)
   ipcMain.handle('window:toggleFullscreen', () => {

@@ -3,6 +3,7 @@ import type {
   BookWithMeta,
   ChapterMeta,
   LibraryBook,
+  Locale,
   StatsData,
   WriteResult
 } from './types'
@@ -19,6 +20,7 @@ function getApi() {
 export const api = {
   app: {
     getVersion: (): Promise<string> => getApi().app.getVersion(),
+    getSystemLocale: (): Promise<Locale> => getApi().app.getSystemLocale(),
     listFonts: (): Promise<string[]> => getApi().app.listFonts()
   },
   window: {

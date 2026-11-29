@@ -30,11 +30,12 @@ export interface BookWithMeta extends LibraryBook {
 export type ColorMode = 'light' | 'dark' | 'system'
 export type ResolvedColorMode = 'light' | 'dark'
 export type Locale = 'zh-CN' | 'en'
+export type LocaleSetting = Locale | 'system'
 
 export interface AppSettings {
   themeColor: string
   colorMode: ColorMode
-  locale: Locale
+  locale: LocaleSetting
   uiFont: string
   uiFontSize: number
   editorFont: string
@@ -46,7 +47,7 @@ export interface AppSettings {
 export const DEFAULT_SETTINGS: AppSettings = {
   themeColor: '#5c6b5a',
   colorMode: 'system',
-  locale: 'zh-CN',
+  locale: 'system',
   uiFont: DEFAULT_UI_FONT,
   uiFontSize: 16,
   editorFont: DEFAULT_EDITOR_FONT,

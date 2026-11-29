@@ -56,7 +56,7 @@ export function createT(locale: Locale) {
 
 export type TFunction = ReturnType<typeof createT>
 
-let runtimeLocale: Locale = 'zh-CN'
+let runtimeLocale: Locale = 'en'
 let runtimeT = createT(runtimeLocale)
 
 export function setRuntimeLocale(locale: Locale): void {

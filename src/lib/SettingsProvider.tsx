@@ -2,7 +2,7 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from '
 import { I18nProvider } from '@/i18n/I18nProvider'
 import { api } from '@/lib/api'
 import { applySettingsToDom } from '@/lib/applySettings'
-import type { AppSettings } from '@/lib/types'
+import type { AppSettings, Locale } from '@/lib/types'
 
 type SettingsContextValue = {
   settings: AppSettings
@@ -13,14 +13,21 @@ const SettingsContext = createContext<SettingsContextValue | null>(null)
 
 export function SettingsProvider({ children }: { children: ReactNode }) {
   const [settings, setSettings] = useState<AppSettings | null>(null)
+  const [systemLocale, setSystemLocale] = useState<Locale>('en')
+  const locale: Locale =
+    settings === null || settings.locale === 'system' ? systemLocale : settings.locale
 
   useEffect(() => {
-    api.settings.get().then((loaded) => {
+    Promise.all([api.settings.get(), api.app.getSystemLocale()]).then(([loaded, system]) => {
+      setSystemLocale(system)
       setSettings(loaded)
       applySettingsToDom(loaded)
-      document.documentElement.lang = loaded.locale === 'en' ? 'en' : 'zh-CN'
     })
   }, [])
+
+  useEffect(() => {
+    document.documentElement.lang = locale === 'en' ? 'en' : 'zh-CN'
+  }, [locale])
 
   useEffect(() => {
     if (!settings || settings.colorMode !== 'system') return
@@ -35,9 +42,6 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
     const next = await api.settings.set(patch)
     setSettings(next)
     applySettingsToDom(next)
-    if (patch.locale) {
-      document.documentElement.lang = next.locale === 'en' ? 'en' : 'zh-CN'
-    }
     return next
   }
 
@@ -46,7 +50,7 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
   return (
     <SettingsContext.Provider value={{ settings, updateSettings }}>
       <I18nProvider
-        locale={settings.locale}
+        locale={locale}
         onLocaleChange={async (locale) => {
           await updateSettings({ locale })
         }}

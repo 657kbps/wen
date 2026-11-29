@@ -3,6 +3,7 @@ import type { AppSettings } from './types'
 export interface Api {
   app: {
     getVersion: () => Promise<string>
+    getSystemLocale: () => Promise<import('./types').Locale>
     listFonts: () => Promise<string[]>
   }
   window: {

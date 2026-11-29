@@ -5,14 +5,15 @@ import { Select } from '@/components/Select'
 import { Slider } from '@/components/Slider'
 import { useI18n, useT } from '@/i18n/I18nProvider'
 import { api } from '@/lib/api'
-import { cssFontToFamily, familyToCss } from '@/lib/fonts'
+import { cssFontToFamily, familyToCss, SYSTEM_UI_FONT_FAMILY } from '@/lib/fonts'
 import { useSettings } from '@/lib/SettingsProvider'
-import { DEFAULT_SETTINGS, type AppSettings, type ColorMode, type Locale } from '@/lib/types'
+import { DEFAULT_SETTINGS, type AppSettings, type ColorMode, type LocaleSetting } from '@/lib/types'
 
 function buildFontOptions(
   families: string[],
   currentCss: string,
-  fallback: 'sans-serif' | 'serif'
+  fallback: 'sans-serif' | 'serif',
+  systemLabel: string
 ) {
   const currentFamily = cssFontToFamily(currentCss)
   const names = families.includes(currentFamily)
@@ -22,7 +23,7 @@ function buildFontOptions(
       : families
 
   return names.map((name) => ({
-    label: name,
+    label: name === SYSTEM_UI_FONT_FAMILY ? systemLabel : name,
     value: familyToCss(name, fallback)
   }))
 }
@@ -50,12 +51,7 @@ function isSameFont(a: string, b: string) {
 const COLOR_MODE_OPTIONS: { value: ColorMode; labelKey: string }[] = [
   { value: 'light', labelKey: 'appSettings.colorModeLight' },
   { value: 'dark', labelKey: 'appSettings.colorModeDark' },
-  { value: 'system', labelKey: 'appSettings.colorModeSystem' }
-]
-
-const LOCALE_OPTIONS: { value: Locale; label: string }[] = [
-  { value: 'zh-CN', label: '中文' },
-  { value: 'en', label: 'English' }
+  { value: 'system', labelKey: 'appSettings.followSystem' }
 ]
 
 export function AppSettingsPage() {
@@ -81,13 +77,34 @@ export function AppSettingsPage() {
     [t]
   )
 
+  const localeOptions = useMemo(
+    () => [
+      { value: 'system', label: t('appSettings.followSystem') },
+      { value: 'zh-CN', label: '中文' },
+      { value: 'en', label: 'English' }
+    ],
+    [t]
+  )
+
   const uiFontOptions = useMemo(
-    () => buildFontOptions(fontFamilies, settings.uiFont, 'sans-serif'),
-    [fontFamilies, settings.uiFont]
+    () =>
+      buildFontOptions(
+        fontFamilies,
+        settings.uiFont,
+        'sans-serif',
+        t('appSettings.followSystem')
+      ),
+    [fontFamilies, settings.uiFont, t]
   )
   const editorFontOptions = useMemo(
-    () => buildFontOptions(fontFamilies, settings.editorFont, 'serif'),
-    [fontFamilies, settings.editorFont]
+    () =>
+      buildFontOptions(
+        fontFamilies,
+        settings.editorFont,
+        'serif',
+        t('appSettings.followSystem')
+      ),
+    [fontFamilies, settings.editorFont, t]
   )
 
   return (
@@ -119,8 +136,8 @@ export function AppSettingsPage() {
             <Select
               id="locale"
               value={settings.locale}
-              options={LOCALE_OPTIONS}
-              onChange={(locale) => setLocale(locale as Locale)}
+              options={localeOptions}
+              onChange={(locale) => setLocale(locale as LocaleSetting)}
             />
           </div>
         </div>

@@ -66,7 +66,7 @@ export const en = {
     appearance: 'Appearance',
     colorModeLight: 'Light',
     colorModeDark: 'Dark',
-    colorModeSystem: 'System',
+    followSystem: 'Follow system',
     language: 'Language',
     themeColor: 'Theme color',
     uiFont: 'UI font',

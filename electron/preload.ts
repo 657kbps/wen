@@ -1,8 +1,10 @@
 import { contextBridge, ipcRenderer } from 'electron'
+import type { Locale } from './lib/types'
 
 const api = {
   app: {
     getVersion: () => ipcRenderer.invoke('app:getVersion') as Promise<string>,
+    getSystemLocale: () => ipcRenderer.invoke('app:getSystemLocale') as Promise<Locale>,
     listFonts: () => ipcRenderer.invoke('app:listFonts') as Promise<string[]>
   },
   window: {
