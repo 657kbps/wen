@@ -1,6 +1,6 @@
 <div align="center">
 
-# Wen
+# 文
 
 [中文](./README.zh-CN.md) | English
 
