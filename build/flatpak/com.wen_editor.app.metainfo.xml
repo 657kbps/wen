@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>com.wen_editor.app</id>
+  <name>文</name>
+  <summary>Minimalist writing desktop app</summary>
+  <metadata_license>MIT</metadata_license>
+  <project_license>MIT</project_license>
+  <developer id="com.wen_editor">
+    <name>657kbps</name>
+  </developer>
+  <description>
+    <p>
+      文 is a minimalist desktop writing app built with Rust and GPUI. Focus on writing, with no extra clutter.
+    </p>
+    <ul>
+      <li>Manage multiple books and chapters stored locally as Markdown files</li>
+      <li>Debounced auto-save for chapter titles, body text, and book names</li>
+      <li>Live Unicode grapheme word count and a 53-week writing heatmap</li>
+      <li>Dynamic light and dark paper palettes, customizable fonts, sizes, line height, and paragraph spacing</li>
+      <li>Fullscreen writing mode with typewriter scrolling and strict Chinese punctuation kinsoku line-breaking</li>
+      <li>Available in 7 languages: Simplified Chinese, Traditional Chinese, English, Japanese, German, French, and Russian</li>
+    </ul>
+  </description>
+  <launchable type="desktop-id">com.wen_editor.app.desktop</launchable>
+  <url type="homepage">https://github.com/657kbps/wen</url>
+  <url type="bugtracker">https://github.com/657kbps/wen/issues</url>
+  <content_rating type="oars-1.1" />
+  <screenshots>
+    <screenshot type="default">
+      <image>https://raw.githubusercontent.com/657kbps/wen/main/docs/screenshot.png</image>
+      <caption>Minimalist writing editor</caption>
+    </screenshot>
+  </screenshots>
+  <releases>
+    <release version="2.0.1" date="2026-12-19" />
+  </releases>
+</component>

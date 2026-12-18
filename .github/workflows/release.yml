@@ -147,7 +147,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - runner: ubuntu-latest
+          - runner: ubuntu-24.04
             arch: x64
           - runner: ubuntu-24.04-arm
             arch: arm64
@@ -171,7 +171,8 @@ jobs:
             libxcb-shape0-dev \
             libxcb-xfixes0-dev \
             libxkbcommon-dev \
-            libxkbcommon-x11-dev
+            libxkbcommon-x11-dev \
+            flatpak
 
       - uses: dtolnay/rust-toolchain@stable
 
@@ -217,6 +218,62 @@ jobs:
           Terminal=false
           EOF
           tar -C stage -czf "dist/Wen-${VER}-linux-${{ matrix.arch }}.tar.gz" "Wen-${VER}-linux-${{ matrix.arch }}"
+
+      - name: Package Linux Flatpak
+        run: |
+          set -euo pipefail
+          VER="${{ steps.version.outputs.value }}"
+          RELEASE_DATE="$(date -u +%Y-%m-%d)"
+          if [[ "${{ matrix.arch }}" == "x64" ]]; then
+            FP_ARCH="x86_64"
+          else
+            FP_ARCH="aarch64"
+          fi
+
+          APP_ID="com.wen_editor.app"
+          BUILD="flatpak-build"
+          REPO="flatpak-repo"
+          rm -rf "${BUILD}" "${REPO}"
+          mkdir -p \
+            dist \
+            "${BUILD}/files/bin" \
+            "${BUILD}/files/share/applications" \
+            "${BUILD}/files/share/metainfo"
+
+          cp target/release/wen "${BUILD}/files/bin/wen"
+          chmod +x "${BUILD}/files/bin/wen"
+          cp "build/flatpak/${APP_ID}.desktop" "${BUILD}/files/share/applications/${APP_ID}.desktop"
+          sed "s|<release version=\"[^\"]*\" date=\"[^\"]*\" />|<release version=\"${VER}\" date=\"${RELEASE_DATE}\" />|" \
+            "build/flatpak/${APP_ID}.metainfo.xml" \
+            > "${BUILD}/files/share/metainfo/${APP_ID}.metainfo.xml"
+
+          for sz in 16 24 32 48 64 128 256 512; do
+            ICON_DIR="${BUILD}/files/share/icons/hicolor/${sz}x${sz}/apps"
+            mkdir -p "${ICON_DIR}"
+            cp "build/icons/${sz}x${sz}.png" "${ICON_DIR}/${APP_ID}.png"
+          done
+
+          cat > "${BUILD}/metadata" <<EOF
+          [Application]
+          name=${APP_ID}
+          runtime=org.freedesktop.Platform/${FP_ARCH}/25.08
+          sdk=org.freedesktop.Sdk/${FP_ARCH}/25.08
+          command=wen
+          EOF
+
+          flatpak build-finish "${BUILD}" \
+            --command=wen \
+            --share=ipc \
+            --socket=wayland \
+            --socket=fallback-x11 \
+            --device=dri \
+            --filesystem=home \
+            --talk-name=org.freedesktop.portal.Desktop \
+            --talk-name=ca.desrt.dconf \
+            --env=DCONF_USER_CONFIG_DIR=.config/dconf
+
+          flatpak build-export "${REPO}" "${BUILD}"
+          flatpak build-bundle "${REPO}" "dist/Wen-${VER}-linux-${{ matrix.arch }}.flatpak" "${APP_ID}" --arch="${FP_ARCH}"
 
       - name: Upload artifacts
         uses: actions/upload-artifact@v7

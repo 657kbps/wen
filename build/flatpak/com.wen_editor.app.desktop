@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=文
+GenericName=Writing App
+Comment=Minimalist writing app
+Exec=wen
+Icon=com.wen_editor.app
+Categories=Office;WordProcessor;
+Terminal=false
+StartupWMClass=com.wen-editor.app
