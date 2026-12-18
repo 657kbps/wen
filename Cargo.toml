@@ -1,0 +1,30 @@
+[package]
+name = "wen"
+version = "2.0.0"
+edition = "2024"
+description = "极简写作应用"
+license = "MIT"
+homepage = "https://github.com/657kbps/wen"
+
+[[bin]]
+name = "wen"
+path = "src/main.rs"
+
+[dependencies]
+anyhow = "1"
+chrono = "0.4"
+dirs = "6"
+gpui = "0.3.0"
+gpui_platform = { version = "0.3.0", features = ["wayland", "x11"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+smallvec = "1"
+unicode-segmentation = "1"
+uuid = { version = "1", features = ["v4"] }
+
+[profile.dev.package."*"]
+opt-level = 3
+
+[profile.release]
+lto = "thin"
+strip = true

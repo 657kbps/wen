@@ -19,17 +19,9 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - uses: pnpm/action-setup@v6
-        with:
-          version: 12.23.0
+      - uses: dtolnay/rust-toolchain@stable
 
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 20
-          cache: pnpm
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+      - uses: Swatinem/rust-cache@v2
 
       - name: Resolve version
         id: version
@@ -38,161 +30,199 @@ jobs:
           if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
             echo "value=${GITHUB_REF#refs/tags/v}" >> "$GITHUB_OUTPUT"
           else
-            echo "value=$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
+            VER=$(grep -m1 '^version = ' Cargo.toml | sed 's/version = "\(.*\)"/\1/')
+            echo "value=${VER}" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Build app
-        run: pnpm build
+      - name: Run tests
+        run: cargo test --locked
 
-      - name: Package Windows
-        shell: bash
-        run: pnpm exec electron-builder --win --x64 --arm64 --publish never -c.extraMetadata.version=${{ steps.version.outputs.value }}
-        env:
-          CSC_IDENTITY_AUTO_DISCOVERY: false
+      - name: Build release
+        run: cargo build --release --locked
+
+      - name: Package Windows x64
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          New-Item -ItemType Directory -Force -Path stage | Out-Null
+          Copy-Item target/release/wen.exe stage/wen.exe
+          Copy-Item README.md, README.zh-CN.md, LICENSE stage/
+          Compress-Archive -Path stage/* -DestinationPath "dist/Wen-${{ steps.version.outputs.value }}-windows-x64.zip" -Force
 
       - name: Upload artifacts
         uses: actions/upload-artifact@v7
         with:
           name: windows
-          path: release/*
+          path: dist/*
           if-no-files-found: error
 
   macos:
     runs-on: macos-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: aarch64-apple-darwin
+            arch: arm64
+          - target: x86_64-apple-darwin
+            arch: x64
     steps:
       - uses: actions/checkout@v7
 
-      - uses: pnpm/action-setup@v6
+      - uses: dtolnay/rust-toolchain@stable
         with:
-          version: 12.23.0
+          targets: ${{ matrix.target }}
 
-      - uses: actions/setup-node@v7
+      - uses: Swatinem/rust-cache@v2
         with:
-          node-version: 20
-          cache: pnpm
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+          key: ${{ matrix.target }}
 
       - name: Resolve version
         id: version
-        shell: bash
         run: |
           if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
             echo "value=${GITHUB_REF#refs/tags/v}" >> "$GITHUB_OUTPUT"
           else
-            echo "value=$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
+            VER=$(grep -m1 '^version = ' Cargo.toml | sed 's/version = "\(.*\)"/\1/')
+            echo "value=${VER}" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Build app
-        run: pnpm build
+      - name: Run tests
+        if: matrix.arch == 'arm64'
+        run: cargo test --locked --target ${{ matrix.target }}
 
-      - name: Package macOS
-        run: pnpm exec electron-builder --mac dmg --x64 --arm64 --publish never -c.extraMetadata.version=${{ steps.version.outputs.value }}
-        env:
-          CSC_IDENTITY_AUTO_DISCOVERY: false
+      - name: Build release
+        run: cargo build --release --locked --target ${{ matrix.target }}
+
+      - name: Package macOS DMG
+        run: |
+          set -euo pipefail
+          VER="${{ steps.version.outputs.value }}"
+          APP="stage/Wen.app"
+          mkdir -p "${APP}/Contents/MacOS" "${APP}/Contents/Resources" dist
+          cp "target/${{ matrix.target }}/release/wen" "${APP}/Contents/MacOS/wen"
+          chmod +x "${APP}/Contents/MacOS/wen"
+
+          if [[ -f build/icon.png ]]; then
+            ICONSET="stage/Wen.iconset"
+            mkdir -p "${ICONSET}"
+            for sz in 16 32 128 256 512; do
+              sips -z "${sz}" "${sz}" build/icon.png --out "${ICONSET}/icon_${sz}x${sz}.png" >/dev/null
+              sz2=$((sz * 2))
+              sips -z "${sz2}" "${sz2}" build/icon.png --out "${ICONSET}/icon_${sz}x${sz}@2x.png" >/dev/null
+            done
+            iconutil -c icns "${ICONSET}" -o "${APP}/Contents/Resources/Wen.icns"
+          fi
+
+          cat > "${APP}/Contents/Info.plist" <<EOF
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>CFBundleName</key><string>Wen</string>
+            <key>CFBundleDisplayName</key><string>Wen</string>
+            <key>CFBundleIdentifier</key><string>com.wen-editor.app</string>
+            <key>CFBundleVersion</key><string>${VER}</string>
+            <key>CFBundleShortVersionString</key><string>${VER}</string>
+            <key>CFBundleExecutable</key><string>wen</string>
+            <key>CFBundleIconFile</key><string>Wen</string>
+            <key>CFBundlePackageType</key><string>APPL</string>
+            <key>NSHighResolutionCapable</key><true/>
+          </dict>
+          </plist>
+          EOF
+
+          ln -s /Applications stage/Applications
+          hdiutil create -volname "Wen" -srcfolder stage -ov -format UDZO "dist/Wen-${VER}-macos-${{ matrix.arch }}.dmg"
 
       - name: Upload artifacts
         uses: actions/upload-artifact@v7
         with:
-          name: macos
-          path: release/*
+          name: macos-${{ matrix.arch }}
+          path: dist/*
           if-no-files-found: error
 
-  linux-x64:
-    runs-on: ubuntu-latest
+  linux:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-latest
+            arch: x64
+          - runner: ubuntu-24.04-arm
+            arch: arm64
+    runs-on: ${{ matrix.runner }}
     steps:
       - uses: actions/checkout@v7
 
-      - uses: pnpm/action-setup@v6
-        with:
-          version: 12.23.0
-
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 20
-          cache: pnpm
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-
-      - name: Install Flatpak toolchain
+      - name: Install Linux build dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y flatpak flatpak-builder
-          flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
-          flatpak install --user -y flathub org.freedesktop.Platform//23.08 org.freedesktop.Sdk//23.08
-          flatpak install --user -y flathub org.electronjs.Electron2.BaseApp//23.08
+          sudo apt-get install -y --no-install-recommends \
+            pkg-config \
+            libdbus-1-dev \
+            libfontconfig1-dev \
+            libssl-dev \
+            libvulkan-dev \
+            libwayland-dev \
+            libxcb1-dev \
+            libxcb-randr0-dev \
+            libxcb-render0-dev \
+            libxcb-shape0-dev \
+            libxcb-xfixes0-dev \
+            libxkbcommon-dev \
+            libxkbcommon-x11-dev
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: linux-${{ matrix.arch }}
 
       - name: Resolve version
         id: version
-        shell: bash
         run: |
           if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
             echo "value=${GITHUB_REF#refs/tags/v}" >> "$GITHUB_OUTPUT"
           else
-            echo "value=$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
+            VER=$(grep -m1 '^version = ' Cargo.toml | sed 's/version = "\(.*\)"/\1/')
+            echo "value=${VER}" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Build app
-        run: pnpm build
+      - name: Run tests
+        run: cargo test --locked
 
-      - name: Package Linux x64
-        run: pnpm exec electron-builder --linux deb flatpak rpm --x64 --publish never -c.extraMetadata.version=${{ steps.version.outputs.value }}
+      - name: Build release
+        run: cargo build --release --locked
+
+      - name: Package Linux tarball
+        run: |
+          set -euo pipefail
+          VER="${{ steps.version.outputs.value }}"
+          STAGE="stage/Wen-${VER}-linux-${{ matrix.arch }}"
+          mkdir -p "${STAGE}" dist
+          cp target/release/wen "${STAGE}/wen"
+          cp README.md README.zh-CN.md LICENSE "${STAGE}/"
+          if [[ -f build/icon.png ]]; then
+            cp build/icon.png "${STAGE}/icon.png"
+          fi
+          cat > "${STAGE}/com.wen-editor.app.desktop" <<EOF
+          [Desktop Entry]
+          Type=Application
+          Name=Wen
+          Comment=Minimalist writing app
+          Exec=wen
+          Icon=com.wen-editor.app
+          Categories=Office;WordProcessor;
+          Terminal=false
+          EOF
+          tar -C stage -czf "dist/Wen-${VER}-linux-${{ matrix.arch }}.tar.gz" "Wen-${VER}-linux-${{ matrix.arch }}"
 
       - name: Upload artifacts
         uses: actions/upload-artifact@v7
         with:
-          name: linux-x64
-          path: release/*
-          if-no-files-found: error
-
-  linux-arm64:
-    runs-on: ubuntu-24.04-arm
-    steps:
-      - uses: actions/checkout@v7
-
-      - uses: pnpm/action-setup@v6
-        with:
-          version: 12.23.0
-
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 20
-          cache: pnpm
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-
-      - name: Install Flatpak toolchain
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y flatpak flatpak-builder
-          flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
-          flatpak install --user -y flathub org.freedesktop.Platform//23.08 org.freedesktop.Sdk//23.08
-          flatpak install --user -y flathub org.electronjs.Electron2.BaseApp//23.08
-
-      - name: Resolve version
-        id: version
-        shell: bash
-        run: |
-          if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
-            echo "value=${GITHUB_REF#refs/tags/v}" >> "$GITHUB_OUTPUT"
-          else
-            echo "value=$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
-          fi
-
-      - name: Build app
-        run: pnpm build
-
-      - name: Package Linux arm64
-        run: pnpm exec electron-builder --linux deb flatpak rpm --arm64 --publish never -c.extraMetadata.version=${{ steps.version.outputs.value }}
-
-      - name: Upload artifacts
-        uses: actions/upload-artifact@v7
-        with:
-          name: linux-arm64
-          path: release/*
+          name: linux-${{ matrix.arch }}
+          path: dist/*
           if-no-files-found: error
 
   release:
@@ -200,8 +230,7 @@ jobs:
     needs:
       - windows
       - macos
-      - linux-x64
-      - linux-arm64
+      - linux
     runs-on: ubuntu-latest
     steps:
       - name: Download all artifacts

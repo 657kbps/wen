@@ -6,65 +6,42 @@
 
 <img src="./docs/screenshot.png" alt="文 screenshot" width="720" />
 
-极简写作桌面应用。专注于写作本身，没有多余干扰。
+极简写作桌面应用（Rust + GPUI 实现）。专注于写作本身，没有多余干扰。
 
 </div>
 
 ## 功能
 
 - **书籍与章节管理** — 创建多本书籍，每本书包含多个章节，章节内容以 Markdown 文件保存
-- **自动保存** — 编辑时 500ms 防抖自动保存，无需手动操作
-- **字数统计** — 实时显示当前章节字数；全局统计总字数、输入总字数及近一年写作热力图
-- **个性化设置** — 主题颜色、界面/编辑字体与字号、行距、段距均可调节
+- **自动保存** — 编辑时 500ms 防抖自动保存，切换页面或关闭窗口时自动落盘
+- **字数统计** — 基于 Unicode 字素簇实时统计当前章节字数；全局统计已保存总字数、输入总字数及近一年 53 周写作热力图
+- **个性化设置** — 主题颜色（动态生成浅色/深色纸感配色）、界面/编辑字体与字号、行距、段距均可调节，滑块支持 200ms 稳定后显示重置按钮
 - **语言** — 可跟随系统语言（非中文系统回退英文），也可手动选择中文或 English
-- **全屏写作** — 支持 F11 或按钮切换全屏，沉浸式写作
-- **本地存储** — 书籍数据保存在你选择的目录，应用配置与统计保存在用户数据目录
+- **全屏写作与沉浸交互** — 支持 `F11` 或按钮切换全屏；顶栏空闲 3 秒自动淡出、滚轮/鼠标移动自动唤出；悬浮滚动条空闲 1 秒自动淡出；标题滚出视口时顺序淡入顶栏
+- **打字机滚动** — 输入或回车时平滑将当前行滚动至视口中央；点击标题自动平滑回到顶部
+- **完整中文输入法支持** — 自研多行软换行编辑器，支持 IME 预编辑下划线、段落间距、撤销/重做与鼠标/键盘选区
+- **本地存储兼容** — 完全兼容原 Electron 版本的 `library.json`、`settings.json`、`stats.json`、`book.json` 与 `chapters/*.md` 数据格式
 
 ## 技术栈
 
-- [Electron](https://www.electronjs.org/) 43
-- [React](https://react.dev/) 19 + [React Router](https://reactrouter.com/) 7
-- [TipTap](https://tiptap.dev/) 3（基于 ProseMirror 的富文本编辑器）
-- [TypeScript](https://www.typescriptlang.org/) 5
-- [Vite](https://vite.dev/) 7 + [electron-vite](https://electron-vite.org/) 5
-- [Tailwind CSS](https://tailwindcss.com/) 4
-- [electron-builder](https://www.electron.build/) 26
+- [Rust](https://www.rust-lang.org/)（Edition 2024）
+- [GPUI](https://gpui.rs/) 0.2.2（GPU 加速桌面 UI 框架）
+- `serde` / `serde_json`、`chrono`、`uuid`、`unicode-segmentation`、`dirs`
 
-## 环境要求
-
-- Node.js 18+
-- pnpm（推荐）
-
-## 开发
+## 开发与构建
 
 ```bash
-# 安装依赖
-pnpm install
+# 运行单元测试
+cargo test
 
-# 启动开发模式
-pnpm dev
+# 开发运行
+cargo run
+
+# Release 编译
+cargo build --release
 ```
 
-## 构建与打包
-
-```bash
-# 编译
-pnpm build
-
-# 本地预览编译结果
-pnpm preview
-
-# 打包（输出至 release/，均含 x64 与 arm64）
-pnpm dist:win       # Windows NSIS 安装包
-pnpm dist:mac       # macOS DMG（需在 macOS 上构建）
-pnpm dist:deb       # Debian 包
-pnpm dist:flatpak   # Flatpak 包（需安装 flatpak / flatpak-builder）
-pnpm dist:rpm       # RPM 包
-```
-
-推送 `v*` 标签（如 `v1.0.0`）会自动触发 GitHub Actions 构建并发布 Release；也可在 Actions 页手动运行 **Release** workflow 仅上传构建产物。
-
-发布安装包：[GitHub Releases](https://github.com/657kbps/wen/releases)
+> **提示：** Linux 下需要安装 `fontconfig`、`freetype2`、`wayland`、`xcb`、`xkbcommon`、`vulkan` 开发库。
 
 ## 数据存储
 
@@ -72,7 +49,7 @@ pnpm dist:rpm       # RPM 包
 
 每本书对应一个目录，由用户在创建时选择保存位置：
 
-```
+```text
 <书籍目录>/
 ├── book.json          # 书籍元数据与章节列表
 └── chapters/
@@ -82,7 +59,7 @@ pnpm dist:rpm       # RPM 包
 
 ### 应用数据
 
-保存在 Electron 用户数据目录（`app.getPath('userData')`）：
+保存在系统配置目录（`dirs::config_dir()/wen`，启动时自动从旧目录 `just-write-it` 迁移）：
 
 | 文件 | 说明 |
 |------|------|
@@ -92,19 +69,22 @@ pnpm dist:rpm       # RPM 包
 
 ## 项目结构
 
-```
+```text
 wen/
-├── electron/           # Electron 主进程
-│   ├── main.ts         # 应用入口
-│   ├── preload.ts      # 预加载脚本（IPC 桥接）
-│   ├── ipc/            # IPC 处理器（书籍、章节、设置、统计）
-│   └── lib/            # 主进程工具库
-├── src/                # 渲染进程（React）
-│   ├── pages/          # 页面组件
-│   ├── components/     # 通用组件
-│   └── lib/            # 前端工具与 API 封装
-├── build/              # 应用图标等资源
-└── index.html          # 渲染进程入口
+├── Cargo.toml
+├── src/
+│   ├── main.rs            # 应用入口、窗口配置、快捷键绑定
+│   ├── app.rs             # WenApp 状态、路由、动画与自动保存调度
+│   ├── models.rs          # 数据结构与旧版设置迁移
+│   ├── storage.rs         # 本地文件读写与字数统计
+│   ├── theme.rs           # 动态 HSL 纸感配色
+│   ├── fonts.rs           # 系统字体枚举与字体栈解析
+│   ├── i18n.rs            # 中英文文案与复数规则
+│   ├── assets.rs          # 内嵌 Lucide SVG 图标
+│   ├── components/        # 通用组件与多行编辑器
+│   └── pages/             # 首页、章节列表、编辑器、书籍设置、应用设置、统计
+├── build/                 # 应用图标等资源
+└── docs/                  # 截图资源
 ```
 
 ## 许可证
