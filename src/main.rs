@@ -42,7 +42,7 @@ fn main() {
                     window_bounds: Some(WindowBounds::Windowed(bounds)),
                     window_min_size: Some(size(px(640.0), px(720.0))),
                     titlebar: Some(TitlebarOptions {
-                        title: Some("Wen".into()),
+                        title: Some("文".into()),
                         appears_transparent: true,
                         traffic_light_position,
                     }),

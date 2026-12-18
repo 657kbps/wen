@@ -85,10 +85,7 @@ impl LocaleMessages {
     }
 
     pub fn brand_name(self) -> &'static str {
-        match self.locale {
-            Locale::ZhCn | Locale::ZhTw | Locale::Ja => "文",
-            Locale::En | Locale::De | Locale::Fr | Locale::Ru => "Wen",
-        }
+        "文"
     }
 
     pub fn common_create(self) -> &'static str {
@@ -814,6 +811,18 @@ mod tests {
         assert_eq!(ru.editor_word_count(5), "5 слов");
         assert_eq!(ru.editor_word_count(14), "14 слов");
         assert_eq!(ru.editor_word_count(21), "21 слово");
+
+        for locale in [
+            Locale::ZhCn,
+            Locale::ZhTw,
+            Locale::En,
+            Locale::Ja,
+            Locale::De,
+            Locale::Fr,
+            Locale::Ru,
+        ] {
+            assert_eq!(LocaleMessages::new(locale).brand_name(), "文");
+        }
     }
 
     #[test]
