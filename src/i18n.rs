@@ -26,6 +26,14 @@ pub fn detect_locale_from_tag(tag: &str) -> Locale {
 }
 
 pub fn get_system_locale() -> Locale {
+    #[cfg(target_os = "windows")]
+    if let Some(tag) = windows_system_locale() {
+        return detect_locale_from_tag(&tag);
+    }
+    #[cfg(target_os = "macos")]
+    if let Some(tag) = macos_system_locale() {
+        return detect_locale_from_tag(&tag);
+    }
     for var in ["LC_ALL", "LC_MESSAGES", "LANG"] {
         if let Ok(val) = std::env::var(var)
             && !val.trim().is_empty()
@@ -34,6 +42,112 @@ pub fn get_system_locale() -> Locale {
         }
     }
     Locale::En
+}
+
+#[cfg(target_os = "windows")]
+fn windows_system_locale() -> Option<String> {
+    use std::ffi::OsString;
+    use std::os::windows::ffi::OsStringExt;
+
+    #[link(name = "kernel32")]
+    unsafe extern "system" {
+        fn GetUserDefaultUILanguage() -> u16;
+        fn GetUserDefaultLocaleName(locale_name: *mut u16, cch_locale_name: i32) -> i32;
+        fn LCIDToLocaleName(locale: u32, name: *mut u16, cch_name: i32, flags: u32) -> i32;
+    }
+
+    const LOCALE_NAME_MAX_LENGTH: usize = 85;
+
+    fn from_wide_null_terminated(buf: &[u16], len: i32) -> Option<String> {
+        if len <= 1 {
+            return None;
+        }
+        let len = (len as usize - 1).min(buf.len());
+        OsString::from_wide(&buf[..len]).into_string().ok()
+    }
+
+    let mut buf = [0u16; LOCALE_NAME_MAX_LENGTH];
+    let langid = unsafe { GetUserDefaultUILanguage() };
+    if langid != 0 {
+        let len = unsafe { LCIDToLocaleName(langid as u32, buf.as_mut_ptr(), buf.len() as i32, 0) };
+        if let Some(tag) = from_wide_null_terminated(&buf, len) {
+            return Some(tag);
+        }
+    }
+
+    buf.fill(0);
+    let len = unsafe { GetUserDefaultLocaleName(buf.as_mut_ptr(), buf.len() as i32) };
+    from_wide_null_terminated(&buf, len)
+}
+
+#[cfg(target_os = "macos")]
+fn macos_system_locale() -> Option<String> {
+    use std::ffi::{CStr, c_char, c_void};
+
+    #[link(name = "CoreFoundation", kind = "framework")]
+    unsafe extern "C" {
+        fn CFLocaleCopyPreferredLanguages() -> *const c_void;
+        fn CFLocaleCopyCurrent() -> *const c_void;
+        fn CFLocaleGetIdentifier(locale: *const c_void) -> *const c_void;
+        fn CFArrayGetCount(array: *const c_void) -> isize;
+        fn CFArrayGetValueAtIndex(array: *const c_void, index: isize) -> *const c_void;
+        fn CFStringGetCString(
+            string: *const c_void,
+            buffer: *mut c_char,
+            buffer_size: isize,
+            encoding: u32,
+        ) -> bool;
+        fn CFRelease(cf: *const c_void);
+    }
+
+    const CF_STRING_ENCODING_UTF8: u32 = 0x0800_0100;
+
+    unsafe fn cstring_from_cfstring(string: *const c_void) -> Option<String> {
+        if string.is_null() {
+            return None;
+        }
+        let mut buf = [0 as c_char; 128];
+        let ok = unsafe {
+            CFStringGetCString(
+                string,
+                buf.as_mut_ptr(),
+                buf.len() as isize,
+                CF_STRING_ENCODING_UTF8,
+            )
+        };
+        if !ok {
+            return None;
+        }
+        Some(
+            unsafe { CStr::from_ptr(buf.as_ptr()) }
+                .to_string_lossy()
+                .into_owned(),
+        )
+    }
+
+    let languages = unsafe { CFLocaleCopyPreferredLanguages() };
+    if !languages.is_null() {
+        let count = unsafe { CFArrayGetCount(languages) };
+        let first = if count > 0 {
+            let value = unsafe { CFArrayGetValueAtIndex(languages, 0) };
+            unsafe { cstring_from_cfstring(value) }
+        } else {
+            None
+        };
+        unsafe { CFRelease(languages) };
+        if first.is_some() {
+            return first;
+        }
+    }
+
+    let locale = unsafe { CFLocaleCopyCurrent() };
+    if locale.is_null() {
+        return None;
+    }
+    let identifier = unsafe { CFLocaleGetIdentifier(locale) };
+    let tag = unsafe { cstring_from_cfstring(identifier) };
+    unsafe { CFRelease(locale) };
+    tag
 }
 
 pub fn resolve_locale(setting: LocaleSetting) -> Locale {
