@@ -15,7 +15,9 @@ use crate::components::plain_text_editor::{PlainTextEditor, PlainTextEditorEvent
 use crate::components::select::SelectOption;
 use crate::components::sequential_fade_text::SequentialFadeText;
 use crate::components::text_input::{TextInput, TextInputEvent};
-use crate::components::title_bar::{TITLEBAR_HEIGHT, TitlebarButton, render_title_bar};
+use crate::components::title_bar::{
+    TITLEBAR_HEIGHT, TitlebarButton, render_title_bar, resolve_titlebar_hover,
+};
 use crate::fonts::{list_system_fonts, resolve_gpui_font_family};
 use crate::i18n::{LocaleMessages, resolve_locale};
 use crate::models::{AppSettings, ChapterMeta, LibraryBook, Locale, StatsSummary};
@@ -1175,9 +1177,10 @@ impl Render for WenApp {
             tr,
             window,
             cx,
-            |this, btn, cx| {
-                if this.hovered_titlebar_btn != btn {
-                    this.hovered_titlebar_btn = btn;
+            |this, btn, hovered, cx| {
+                let next = resolve_titlebar_hover(this.hovered_titlebar_btn, btn, hovered);
+                if this.hovered_titlebar_btn != next {
+                    this.hovered_titlebar_btn = next;
                     cx.notify();
                 }
             },

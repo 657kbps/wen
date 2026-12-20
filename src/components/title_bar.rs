@@ -1,8 +1,10 @@
 use std::rc::Rc;
 
+#[cfg(not(target_os = "windows"))]
+use gpui::MouseButton;
 #[cfg(not(any(target_os = "macos", target_os = "linux", target_os = "freebsd")))]
 use gpui::white;
-use gpui::{AnyElement, Context, MouseButton, Window, div, prelude::*, px, svg};
+use gpui::{AnyElement, Context, Window, div, prelude::*, px, svg};
 
 #[cfg(not(any(target_os = "macos", target_os = "linux", target_os = "freebsd")))]
 use crate::assets::{ICON_COPY, ICON_MINUS, ICON_SQUARE, ICON_X};
@@ -20,6 +22,20 @@ pub enum TitlebarButton {
     Minimize,
     Maximize,
     Close,
+}
+
+pub fn resolve_titlebar_hover(
+    current: Option<TitlebarButton>,
+    button: TitlebarButton,
+    hovered: bool,
+) -> Option<TitlebarButton> {
+    if hovered {
+        Some(button)
+    } else if current == Some(button) {
+        None
+    } else {
+        current
+    }
 }
 
 #[cfg(any(target_os = "linux", target_os = "freebsd"))]
@@ -76,18 +92,25 @@ fn gnome_button_layout() -> &'static GnomeButtonLayout {
 }
 
 fn render_drag_area() -> impl IntoElement {
-    div()
-        .id("titlebar-drag")
-        .flex_1()
-        .min_w_0()
-        .h_full()
-        .on_mouse_down(MouseButton::Left, |event, window, _cx| {
+    let drag_area = div().id("titlebar-drag").flex_1().min_w_0().h_full();
+
+    #[cfg(target_os = "windows")]
+    {
+        // `start_window_move` is a no-op on Windows; map the region to HTCAPTION
+        // so DefWindowProc handles dragging and double-click maximize/restore.
+        drag_area.window_control_area(gpui::WindowControlArea::Drag)
+    }
+
+    #[cfg(not(target_os = "windows"))]
+    {
+        drag_area.on_mouse_down(MouseButton::Left, |event, window, _cx| {
             if event.click_count >= 2 {
                 window.zoom_window();
             } else {
                 window.start_window_move();
             }
         })
+    }
 }
 
 #[cfg(any(target_os = "linux", target_os = "freebsd"))]
@@ -97,7 +120,7 @@ fn render_gnome_button<V: 'static>(
     hovered_btn: Option<TitlebarButton>,
     is_maximized: bool,
     cx: &mut Context<V>,
-    on_hover: Rc<impl Fn(&mut V, Option<TitlebarButton>, &mut Context<V>) + 'static>,
+    on_hover: Rc<impl Fn(&mut V, TitlebarButton, bool, &mut Context<V>) + 'static>,
     on_close: Rc<impl Fn(&mut V, &mut Window, &mut Context<V>) + 'static>,
 ) -> AnyElement {
     let is_hovered = hovered_btn == Some(btn);
@@ -136,7 +159,7 @@ fn render_gnome_button<V: 'static>(
         .active(move |s| s.bg(active_bg))
         .cursor_pointer()
         .on_hover(cx.listener(move |this, hovered: &bool, _window, cx| {
-            on_hover(this, (*hovered).then_some(btn), cx);
+            on_hover(this, btn, *hovered, cx);
         }))
         .child(svg().path(icon_path).size(px(16.0)).text_color(icon_color));
 
@@ -165,7 +188,7 @@ fn render_gnome_controls<V: 'static>(
     is_maximized: bool,
     is_active: bool,
     cx: &mut Context<V>,
-    on_hover: &Rc<impl Fn(&mut V, Option<TitlebarButton>, &mut Context<V>) + 'static>,
+    on_hover: &Rc<impl Fn(&mut V, TitlebarButton, bool, &mut Context<V>) + 'static>,
     on_close: &Rc<impl Fn(&mut V, &mut Window, &mut Context<V>) + 'static>,
 ) -> Option<AnyElement> {
     if buttons.is_empty() {
@@ -218,7 +241,7 @@ pub fn render_title_bar<V: 'static>(
     top_right_radius: f32,
     window: &Window,
     cx: &mut Context<V>,
-    on_hover: impl Fn(&mut V, Option<TitlebarButton>, &mut Context<V>) + 'static,
+    on_hover: impl Fn(&mut V, TitlebarButton, bool, &mut Context<V>) + 'static,
     on_close: impl Fn(&mut V, &mut Window, &mut Context<V>) + 'static,
 ) -> Option<AnyElement> {
     if window.is_fullscreen() {
@@ -336,7 +359,7 @@ pub fn render_title_bar<V: 'static>(
                                 .cursor_pointer()
                                 .when(min_hovered, |el| el.bg(theme.titlebar_hover_bg()))
                                 .on_hover(cx.listener(move |this, hovered: &bool, _window, cx| {
-                                    h_min(this, (*hovered).then_some(TitlebarButton::Minimize), cx);
+                                    h_min(this, TitlebarButton::Minimize, *hovered, cx);
                                 }))
                                 .on_click(|_, window, _cx| {
                                     window.minimize_window();
@@ -360,7 +383,7 @@ pub fn render_title_bar<V: 'static>(
                                 .cursor_pointer()
                                 .when(max_hovered, |el| el.bg(theme.titlebar_hover_bg()))
                                 .on_hover(cx.listener(move |this, hovered: &bool, _window, cx| {
-                                    h_max(this, (*hovered).then_some(TitlebarButton::Maximize), cx);
+                                    h_max(this, TitlebarButton::Maximize, *hovered, cx);
                                 }))
                                 .on_click(|_, window, _cx| {
                                     window.zoom_window();
@@ -388,7 +411,7 @@ pub fn render_title_bar<V: 'static>(
                                 .cursor_pointer()
                                 .when(close_hovered, |el| el.bg(theme.danger))
                                 .on_hover(cx.listener(move |this, hovered: &bool, _window, cx| {
-                                    h_close(this, (*hovered).then_some(TitlebarButton::Close), cx);
+                                    h_close(this, TitlebarButton::Close, *hovered, cx);
                                 }))
                                 .on_click(cx.listener(move |this, _, window, cx| {
                                     on_close(this, window, cx);
@@ -409,10 +432,29 @@ pub fn render_title_bar<V: 'static>(
     }
 }
 
-#[cfg(all(test, any(target_os = "linux", target_os = "freebsd")))]
+#[cfg(test)]
 mod tests {
     use super::*;
 
+    #[test]
+    fn test_titlebar_hover_transition_across_buttons() {
+        let min = TitlebarButton::Minimize;
+        let max = TitlebarButton::Maximize;
+        let close = TitlebarButton::Close;
+
+        assert_eq!(resolve_titlebar_hover(None, min, true), Some(min));
+        assert_eq!(resolve_titlebar_hover(Some(min), min, false), None);
+
+        // A leave callback for the previously hovered button can arrive after
+        // the next button's enter callback; it must not clear the new hover.
+        let next = resolve_titlebar_hover(Some(min), max, true);
+        assert_eq!(next, Some(max));
+        assert_eq!(resolve_titlebar_hover(next, min, false), Some(max));
+
+        assert_eq!(resolve_titlebar_hover(Some(max), close, false), Some(max));
+    }
+
+    #[cfg(any(target_os = "linux", target_os = "freebsd"))]
     #[test]
     fn test_parse_gnome_button_layout() {
         let default = parse_gnome_button_layout("':minimize,maximize,close'\n");
