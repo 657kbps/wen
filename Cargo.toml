@@ -1,6 +1,6 @@
 [package]
 name = "wen"
-version = "2.0.3"
+version = "2.0.4"
 edition = "2024"
 description = "极简写作应用"
 license = "MIT"
