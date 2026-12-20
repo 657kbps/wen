@@ -1,6 +1,6 @@
 [package]
 name = "wen"
-version = "2.0.1"
+version = "2.0.2"
 edition = "2024"
 description = "极简写作应用"
 license = "MIT"
@@ -9,6 +9,9 @@ homepage = "https://github.com/657kbps/wen"
 [[bin]]
 name = "wen"
 path = "src/main.rs"
+
+[build-dependencies]
+embed-resource = "3"
 
 [dependencies]
 anyhow = "1"

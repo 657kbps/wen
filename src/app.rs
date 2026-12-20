@@ -35,6 +35,34 @@ const SAVE_DEBOUNCE_MS: u64 = 500;
 const SETTLED_DELAY_MS: u64 = 200;
 const SMOOTH_SCROLL_MS: f32 = 260.0;
 
+#[cfg(any(target_os = "linux", target_os = "freebsd"))]
+fn window_corner_radii(window: &Window) -> (f32, f32, f32, f32) {
+    if window.is_maximized() || window.is_fullscreen() {
+        return (0.0, 0.0, 0.0, 0.0);
+    }
+    if let gpui::Decorations::Client { tiling } = window.window_decorations() {
+        const R: f32 = 15.0;
+        (
+            if tiling.top || tiling.left { 0.0 } else { R },
+            if tiling.top || tiling.right { 0.0 } else { R },
+            if tiling.bottom || tiling.right {
+                0.0
+            } else {
+                R
+            },
+            if tiling.bottom || tiling.left { 0.0 } else { R },
+        )
+    } else {
+        (15.0, 15.0, 15.0, 15.0)
+    }
+}
+
+#[cfg(not(any(target_os = "linux", target_os = "freebsd")))]
+fn window_corner_radii(_window: &Window) -> (f32, f32, f32, f32) {
+    // DWM and AppKit round native windows themselves.
+    (0.0, 0.0, 0.0, 0.0)
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Route {
     Home,
@@ -1139,25 +1167,7 @@ impl Render for WenApp {
         let ui_font_size = self.settings.ui_font_size;
         let t = self.messages();
 
-        // Match GNOME Libadwaita window radius: 15px when floating, 0px when maximized/fullscreen/tiled.
-        let is_floating = !window.is_maximized() && !window.is_fullscreen();
-        let radii @ (tl, tr, br, bl) = if !is_floating {
-            (0.0, 0.0, 0.0, 0.0)
-        } else if let gpui::Decorations::Client { tiling } = window.window_decorations() {
-            const R: f32 = 15.0;
-            (
-                if tiling.top || tiling.left { 0.0 } else { R },
-                if tiling.top || tiling.right { 0.0 } else { R },
-                if tiling.bottom || tiling.right {
-                    0.0
-                } else {
-                    R
-                },
-                if tiling.bottom || tiling.left { 0.0 } else { R },
-            )
-        } else {
-            (15.0, 15.0, 15.0, 15.0)
-        };
+        let radii @ (tl, tr, br, bl) = window_corner_radii(window);
 
         let title_bar = render_title_bar(
             theme,

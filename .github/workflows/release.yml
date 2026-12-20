@@ -40,14 +40,23 @@ jobs:
       - name: Build release
         run: cargo build --release --locked
 
-      - name: Package Windows x64
+      - name: Build Windows x64 installer
         shell: pwsh
         run: |
+          $candidates = @(
+            "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe",
+            "${env:ProgramFiles}\Inno Setup 6\ISCC.exe",
+            "C:\ProgramData\chocolatey\bin\ISCC.exe"
+          )
+          $iscc = $candidates | Where-Object { Test-Path $_ } | Select-Object -First 1
+          if (-not $iscc) {
+            throw "ISCC.exe not found"
+          }
           New-Item -ItemType Directory -Force -Path dist | Out-Null
-          New-Item -ItemType Directory -Force -Path stage | Out-Null
-          Copy-Item target/release/wen.exe stage/wen.exe
-          Copy-Item README.md, README.zh-CN.md, LICENSE stage/
-          Compress-Archive -Path stage/* -DestinationPath "dist/Wen-${{ steps.version.outputs.value }}-windows-x64.zip" -Force
+          & $iscc "/DAppVersion=${{ steps.version.outputs.value }}" "build\windows\wen.iss"
+          if ($LASTEXITCODE -ne 0) {
+            exit $LASTEXITCODE
+          }
 
       - name: Upload artifacts
         uses: actions/upload-artifact@v7
