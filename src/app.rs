@@ -3,8 +3,8 @@ use std::rc::Rc;
 use std::time::{Duration, Instant};
 
 use gpui::{
-    AnyElement, Bounds, Context, Entity, Focusable, PathPromptOptions, Pixels, SharedString, Task,
-    UniformListScrollHandle, Window, actions, div, prelude::*,
+    AnyElement, Bounds, Context, Entity, Focusable, PathPromptOptions, Pixels, Platform,
+    SharedString, Task, UniformListScrollHandle, Window, actions, div, prelude::*,
 };
 
 use crate::components::color_picker::{ColorPicker, ColorPickerEvent};
@@ -95,6 +95,7 @@ pub struct WenApp {
     pub route: Route,
     pub settings: AppSettings,
     pub system_fonts: Vec<String>,
+    platform: Rc<dyn Platform>,
     pub scrollbar: OverlayScrollbarState,
 
     // Home state
@@ -180,7 +181,7 @@ pub struct WenApp {
 }
 
 impl WenApp {
-    pub fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
+    pub fn new(window: &mut Window, platform: Rc<dyn Platform>, cx: &mut Context<Self>) -> Self {
         storage::migrate_legacy_user_data();
         let settings = storage::load_settings();
         let system_fonts = list_system_fonts(cx);
@@ -348,6 +349,7 @@ impl WenApp {
             route: Route::Home,
             settings,
             system_fonts,
+            platform,
             scrollbar: OverlayScrollbarState::new(),
             books,
             home_creating: false,
@@ -951,6 +953,9 @@ impl WenApp {
                     this.chrome_opacity_from = current;
                     this.chrome_opacity_to = 0.0;
                     this.chrome_anim_start = Instant::now();
+                    if this.last_fullscreen {
+                        this.platform.hide_cursor_until_mouse_moves();
+                    }
                     cx.notify();
                 }
             });
@@ -1090,7 +1095,7 @@ impl WenApp {
     fn on_dismiss_overlay(
         &mut self,
         _: &DismissOverlay,
-        _window: &mut Window,
+        window: &mut Window,
         cx: &mut Context<Self>,
     ) {
         if self.error_message.take().is_some() {
@@ -1102,6 +1107,9 @@ impl WenApp {
             cx.notify();
         } else if self.open_dropdown.is_some() || self.color_picker.read(cx).open {
             self.close_overlays(cx);
+        } else if window.is_fullscreen() {
+            window.toggle_fullscreen();
+            cx.notify();
         }
     }
 }

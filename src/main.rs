@@ -22,9 +22,10 @@ use crate::components::plain_text_editor::bind_editor_keys;
 use crate::components::text_input::bind_text_input_keys;
 
 fn main() {
-    gpui_platform::application()
+    let platform = gpui_platform::current_platform(false);
+    gpui::Application::with_platform(platform.clone())
         .with_assets(WenAssets)
-        .run(|cx| {
+        .run(move |cx| {
             bind_text_input_keys(cx);
             bind_editor_keys(cx);
             cx.bind_keys([
@@ -53,7 +54,7 @@ fn main() {
                     app_id: Some("com.wen-editor.app".to_string()),
                     ..Default::default()
                 },
-                |window, cx| cx.new(|cx| WenApp::new(window, cx)),
+                move |window, cx| cx.new(|cx| WenApp::new(window, platform.clone(), cx)),
             );
             cx.spawn(async move |cx| {
                 if let Err(err) = opening.await {
